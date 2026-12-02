@@ -69,6 +69,56 @@ defaults to `https://graph.facebook.com/v27.0` (`DefaultBaseURL`).
 `https://graph.facebook.com/v21.0`, for proxies, other versions and tests), `WithLogger(*slog.Logger)` for one debug
 line per send (texts and the token are never logged).
 
+## Webhooks
+
+Meta posts inbound messages and delivery statuses to your webhook URL. The package verifies and parses them, and can
+serve the endpoint for you. In the Meta app dashboard (WhatsApp > Configuration) set the callback URL and a verify
+token of your choice; the app secret is under App settings > Basic.
+
+```go
+handler := whatsapp.NewWebhookHandler(
+	whatsapp.WebhookConfig{VerifyToken: os.Getenv("WHATSAPP_VERIFY_TOKEN"), AppSecret: os.Getenv("WHATSAPP_APP_SECRET")},
+	func(ctx context.Context, w whatsapp.Webhook) error {
+		for _, m := range w.Messages() { // flattened, with PhoneNumberID and ContactName
+			fmt.Println(m.From, m.ContactName, m.Type, m.Content())
+			_ = client.MarkAsRead(ctx, m.ID) // blue ticks
+		}
+		for _, s := range w.Statuses() { // sent, delivered, read, failed
+			if err := s.Err(); err != nil { // failed: an *APIError with Meta's code
+				log.Printf("%s failed: %v (permanent: %v)", s.ID, err, err.Permanent())
+			}
+		}
+		return nil // an error answers 500, so Meta retries
+	},
+)
+http.Handle("/whatsapp/webhook", handler)
+```
+
+The handler answers GET with the challenge (200) or 403, and POST with 200 after the callback succeeds. It reads the
+raw body (413 above 4 MiB, change it with `WithMaxBodyBytes`), checks `X-Hub-Signature-256` (401), parses (400) and
+returns 500 when the callback fails. Other methods get 405. An empty verify token or app secret is refused with 500,
+never accepted. Use `WithWebhookLogger` to log refusals (bodies and secrets are never logged).
+
+The pieces are public if you have your own server:
+
+- `VerifyChallenge(query url.Values, verifyToken string) (string, error)`: the GET handshake, constant-time compare.
+  Errors: `ErrInvalidVerifyToken`, `ErrMissingVerifyToken`, `ErrInvalidVerifyRequest`.
+- `VerifySignature(body []byte, header, appSecret string) error`: HMAC-SHA256 over the **raw** body bytes, compared with
+  `hmac.Equal`. Errors: `ErrInvalidSignature`, `ErrMissingAppSecret`. Verify before you parse, on the same bytes.
+- `ParseWebhook(body []byte) (Webhook, error)`: typed `Webhook` > `Entry` > `Changes` > `Value` with `Metadata`,
+  `Contacts`, `Messages` (text, image, document, audio, video, sticker, location, button, interactive, reaction,
+  `Context`), `Statuses` (`Conversation`, `Pricing`, `Errors`) and `Errors`. Unknown fields are ignored. Bad input wraps
+  `ErrInvalidWebhook`.
+- `Webhook.Messages() []InboundMessage` and `Webhook.Statuses() []StatusUpdate`: every message or status of the
+  notification with `PhoneNumberID`, `DisplayPhoneNumber` and (messages) `ContactName`. `Content()` returns the text,
+  caption, button text or chosen reply title; `Media()` the media of a media message; `Time()` the timestamp.
+- `StatusUpdate.Err() *APIError` (and `WebhookError.APIError()`): a failed status as the same `*APIError` the send
+  methods return, so `Permanent()`, `Describe()` and `errors.Is(err, whatsapp.ErrOutsideWindow)` work on it.
+- `Client.MarkAsRead(ctx, messageID) error`: `POST /{phone-number-id}/messages` with `status: read`.
+
+Reply within a few seconds: Meta retries a notification that is not answered with 200, so queue slow work instead of
+doing it in the callback.
+
 ## Errors
 
 Every method that talks to the network takes a `context.Context` first.
@@ -83,7 +133,7 @@ Every method that talks to the network takes a `context.Context` first.
   `IsPhoneNumberNotOnWhatsApp`, `IsRecipientNotAllowed`, `IsOutsideMessageWindow`.
 - Local problems wrap exported sentinels: `ErrInvalidConfig` (with `ErrMissingToken` or `ErrMissingPhoneNumberID`),
   `ErrMissingRecipient`, `ErrEmptyMessage`, `ErrMessageTooLong`, `ErrInvalidTemplate`, `ErrInvalidMedia`. They are
-  raised before any request is made.
+  raised before any request is made. Webhook problems have their own sentinels, see [Webhooks](#webhooks).
 - `Permanent() bool` is true for errors that retrying cannot fix: invalid or expired token (190, 401), invalid
   parameters (100, 131008, 131009), permissions (10, 200-299), undeliverable or not allowed recipient (131026,
   131030), closed 24-hour window (131047), 131021, 131031, 131051-131053, template errors (132000-132999) and every
@@ -109,8 +159,8 @@ tests at a fake server.
 ## Scope
 
 Ported from the `laravel-whatsapp` Rust crate: text, template, image, document, audio and video messages by link, raw
-requests, and the error handling above. Like the crate it sends phone numbers verbatim (no normalization), has no media
-upload by id, and has no webhook helpers.
+requests, and the error handling above. Like the crate it sends phone numbers verbatim (no normalization) and has no
+media upload by id. Webhook verification, parsing and `MarkAsRead` (v0.2.0) are additions of the Go module.
 
 ## License
 
