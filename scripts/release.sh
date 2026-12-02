@@ -12,18 +12,24 @@ cd "$root"
 check() { (cd "$1" && test -z "$(gofmt -l .)" && go vet ./... && go test -count=1 ./...); }
 
 # 1. Çekirdek
-check "$p"
-git add "$p"
-git diff --cached --quiet || git commit -q -m "$p: $v"
-git tag -a "$p/$v" -m "$p $v"
-git push -q origin HEAD:main "refs/tags/$p/$v"
+if git rev-parse -q --verify "refs/tags/$p/$v" >/dev/null; then
+  echo "çekirdek etiketi zaten var, adaptörden devam"
+  git push -q origin HEAD:main "refs/tags/$p/$v"
+else
+  check "$p"
+  git add "$p"
+  git diff --cached --quiet || git commit -q -m "$p: $v"
+  git tag -a "$p/$v" -m "$p $v"
+  git push -q origin HEAD:main "refs/tags/$p/$v"
+fi
 
-# 2. proxy.golang.org çekirdeği görene kadar bekle
-for i in $(seq 1 30); do
-  if GOPROXY=https://proxy.golang.org GOWORK=off go list -m "$mod/$p@$v" >/dev/null 2>&1; then break; fi
+# 2. Çekirdek sürümü çözülebilene kadar bekle (proxy, olmazsa direct)
+for i in $(seq 1 60); do
+  if GOWORK=off go list -m "$mod/$p@$v" >/dev/null 2>&1; then break; fi
   sleep 20
 done
-GOPROXY=https://proxy.golang.org GOWORK=off go list -m "$mod/$p@$v"
+GOWORK=off go list -m "$mod/$p@$v"
+GOPROXY=https://proxy.golang.org GOWORK=off go list -m "$mod/$p@$v" >/dev/null 2>&1 || echo "çekirdek proxy'de henüz yok (direct ile devam)"
 
 # 3. Adaptörü yayınlanan çekirdeğe bağla ve çalışma alanı olmadan doğrula
 a="laravelgo/$p"
