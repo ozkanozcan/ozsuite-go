@@ -89,3 +89,20 @@ sendgrid, captcha, redirects. Her yayınlanan port için listeye PR açılır.
 baktığı yer, her satır doğrudan görünürlük. Kullanıcı kararı bana bıraktı.
 **Reddedilen:** Listedeki büyük paketler (sanctum, horizon, telescope vb.) -
 kapsamı büyük, framework'e sıkı bağlı, v0.1.0 beta API'sinde riskli.
+
+## 2026-12-02 - Üçüncü parti: olgun kütüphaneyi saran paketler
+**Karar:** qrcode, purifier, barcode, geoip paketlerinde çekirdek tek bir olgun
+Go kütüphanesine dayanır (yeqown/go-qrcode v2, bluemonday, boombuler/barcode,
+oschwald/geoip2-golang v2); holidays Rust crate'inden saf Go olarak taşınır.
+Listeye (package-port) bizim Laravel Go paketi ana kayıt, mevcut kütüphane
+`alternatives` olarak önerilir. geoip çekirdeği `go 1.26` (kütüphane gereği).
+**Gerekçe:** Rust crate'lerimiz de aynı şeyi yapıyor (qrcode, barcoders,
+ammonia). QR/barkod/HTML temizlemeyi sıfırdan yazmak pahalı ve güvenlik
+açısından riskli (özellikle HTML temizleme). Kütüphaneler bakımlı ve MIT/BSD/ISC
+(GitHub API ile 2026-12-02'de kontrol edildi). Değer: PHP paketine benzer API
+ve Laravel Go entegrasyonu.
+**Kapsam dışı:** mews/captcha (görsel captcha) - Rust kaynağımız yok, lisansı
+belirsiz kütüphane (base64Captcha: NOASSERTION); sonraya. irazasyed/telegram-bot-sdk
+satırında yalnızca "alternatif" olarak eklenme istenir (tam SDK değiliz).
+**Reddedilen:** Her şeyi stdlib ile yazmak; listede ince sarmalayıcıyla ana
+kayıt istemek (README'de kapsam tablosu şart, eşiği geçmeyen için PR yok).

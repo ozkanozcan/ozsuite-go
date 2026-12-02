@@ -56,3 +56,17 @@ test count and the exact final vet/test output lines, any deviation from Rust cr
 - If the package has no HTTP provider, the HTTP-specific rules (APIError, WithHTTPClient, httptest) do not apply.
 - The tracker https://package-port.laravel.cloud lists the PHP package this ports; the README must name the PHP
   package it corresponds to and state honestly what is and is not covered.
+
+## Addendum (third batch: packages that wrap a mature library)
+- For these packages the "core is stdlib only" rule is relaxed: the core may depend on ONE named, mature,
+  permissively licensed library (given in your task). No other third-party dependencies. Rendering (PNG via
+  image/png, SVG, HTML) is done with the standard library where practical.
+- Add the dependency with `go get <module>@<version>` inside the core dir (GOWORK=off is fine there).
+  For the adapter: its go.mod requires the unpublished core at v0.0.0, so `go mod tidy` cannot fetch it. To
+  refresh the adapter's go.mod/go.sum, temporarily add `replace github.com/ozkanozcan/ozsuite-go/<p> => ../../<p>`
+  to the adapter go.mod, run `GOWORK=off go mod tidy`, then REMOVE the replace line again and confirm
+  `go vet ./...` and `go test ./...` pass in the workspace. The core `require ... v0.0.0` line must remain.
+- The README must say which library does the underlying work and link it; the value this package adds is the
+  PHP-package-like API and the Laravel Go integration (config from .env, service, view funcs, validation
+  rules, responses). State the PHP package feature coverage honestly in a "Coverage" table: supported /
+  not supported.

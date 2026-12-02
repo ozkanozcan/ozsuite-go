@@ -27,6 +27,16 @@ use (
 	./laravelgo/sendgrid
 	./laravelgo/captcha
 	./laravelgo/redirects
+	./qrcode
+	./purifier
+	./barcode
+	./geoip
+	./holidays
+	./laravelgo/qrcode
+	./laravelgo/purifier
+	./laravelgo/barcode
+	./laravelgo/geoip
+	./laravelgo/holidays
 )
 
 // Adaptörler çekirdeği yer tutucu v0.0.0 ile ister. Yayından önce
@@ -45,4 +55,9 @@ replace (
 	github.com/ozkanozcan/ozsuite-go/sendgrid v0.0.0 => ./sendgrid
 	github.com/ozkanozcan/ozsuite-go/captcha v0.0.0 => ./captcha
 	github.com/ozkanozcan/ozsuite-go/redirects v0.0.0 => ./redirects
+	github.com/ozkanozcan/ozsuite-go/qrcode v0.0.0 => ./qrcode
+	github.com/ozkanozcan/ozsuite-go/purifier v0.0.0 => ./purifier
+	github.com/ozkanozcan/ozsuite-go/barcode v0.0.0 => ./barcode
+	github.com/ozkanozcan/ozsuite-go/geoip v0.0.0 => ./geoip
+	github.com/ozkanozcan/ozsuite-go/holidays v0.0.0 => ./holidays
 )
