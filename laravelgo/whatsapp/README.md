@@ -51,6 +51,8 @@ refuses to start, when `WHATSAPP_ACCESS_TOKEN` or `WHATSAPP_PHONE_NUMBER_ID` is 
 | `WHATSAPP_RETRY_SLEEP_MS` | `1000` | Wait between retries, milliseconds. |
 | `WHATSAPP_PROXY` | none | Proxy URL. |
 | `WHATSAPP_LOGGING` | `false` | One debug log line per send (texts are never logged). |
+| `WHATSAPP_VERIFY_TOKEN` | none | The verify token you typed in the Meta app dashboard, for the webhook handshake. Never logged. |
+| `WHATSAPP_APP_SECRET` | none | The Meta app secret that signs webhook notifications. Never logged. |
 
 ## Notifications
 
@@ -97,6 +99,52 @@ Media must be on a public HTTPS URL. The adapter re-exports `Client`, `Message`,
 `SendReceipt`, `APIError`, `NewTextMessage`, `NewTemplateMessage`, `BodyComponent` and the error sentinels. For other
 core symbols import the core module.
 
+## Webhooks
+
+Meta posts inbound messages and delivery statuses to a URL you register in the app dashboard (WhatsApp >
+Configuration), after a GET handshake with your verify token. The adapter gives you two handlers that use
+`WHATSAPP_VERIFY_TOKEN` and `WHATSAPP_APP_SECRET` from the installed package. It never registers routes for you.
+
+Register them in `routes/api.go`. Webhooks come from Meta's servers, not a browser, and routes in `routes/api.go` have no
+session or CSRF check (the signature is the authentication). The URL is then `https://your-app/api/whatsapp/webhook`:
+
+```go
+// routes/api.go
+func API(api *routing.Router, cfg *config.Config) {
+	api.Get("/whatsapp/webhook", whatsapp.WebhookVerify())
+	api.Post("/whatsapp/webhook", whatsapp.WebhookReceive(handleWhatsApp))
+}
+
+func handleWhatsApp(ctx context.Context, w whatsapp.Webhook) error {
+	for _, m := range w.Messages() {
+		slog.InfoContext(ctx, "whatsapp message", "from", m.From, "name", m.ContactName, "type", m.Type)
+		_ = whatsapp.From(ctx).MarkAsRead(ctx, m.ID)
+	}
+	for _, s := range w.Statuses() {
+		if err := s.Err(); err != nil { // a failed status, as the same *whatsapp.APIError the send methods return
+			slog.WarnContext(ctx, "whatsapp failed", "id", s.ID, "code", err.Code, "permanent", err.Permanent())
+		}
+	}
+
+	return nil // an error answers 500, so Meta retries the notification
+}
+```
+
+Under `Routes.Bare` (no prefix) you can serve it at any path instead, for example `/webhooks/whatsapp`.
+
+- `WebhookVerify()` answers the handshake: 200 with the challenge, 403 for a wrong token, 400 for a malformed request.
+- `WebhookReceive(fn)` reads the raw body, verifies `X-Hub-Signature-256` (401), parses it (400, 413 above 4 MiB) and
+  calls `fn`; an error from `fn` answers 500 so Meta retries, otherwise 200. Both accept `whatsapp.WithMaxBodyBytes(n)`
+  and `whatsapp.WithWebhookLogger(logger)`.
+- An empty `WHATSAPP_VERIFY_TOKEN` or `WHATSAPP_APP_SECRET` answers 500, so a missing secret never lets a request through.
+  Neither is required to start the application.
+- Meta retries a notification that is not answered with 200 quickly, so keep `fn` short and queue slow work.
+
+The function is named `WebhookReceive`, not `Webhook`, because `whatsapp.Webhook` is the re-exported notification type.
+The adapter also re-exports `InboundMessage`, `StatusUpdate`, `WebhookMessage`, `WebhookStatus`, `WebhookError`, the
+content types, `ParseWebhook`, `VerifySignature`, `VerifyChallenge`, the `Status*` constants and the new error
+sentinels. `Client.MarkAsRead` comes with the re-exported `Client`. See the core README for the full webhook API.
+
 ## Error handling
 
 Meta refusals are `*whatsapp.APIError` values with `Code`, `SubCode`, `Type`, `Description`, `FBTraceID` and
@@ -110,7 +158,19 @@ notification when it is true. Rate-limited answers (HTTP 429, 130429) are also r
 
 ## Testing
 
-Tests run the real package against an `httptest` server through `laraveltest`:
+To test a webhook, register the handlers in `Routes.API`, sign the body with your app secret
+(`sha256=` + hex HMAC-SHA256) and post the raw bytes:
+
+```go
+client := laraveltest.New(t, laravel.Options{
+	Packages: []laravel.Package{whatsapp.New()},
+	Routes:   laravel.Routes{API: routes.API},
+}, laraveltest.Env(map[string]string{"WHATSAPP_APP_SECRET": "s", /* ... */}))
+client.WithHeader(whatsapp.SignatureHeader, signature).
+	PostBody("/api/whatsapp/webhook", "application/json", body).AssertOK()
+```
+
+Tests of sending run the real package against an `httptest` server through `laraveltest`:
 
 ```go
 fake := httptest.NewServer(...) // answers {"messages":[{"id":"wamid.1"}]}

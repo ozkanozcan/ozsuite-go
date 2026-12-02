@@ -13,6 +13,9 @@
 //
 // then reach the client from any context with [From], or send a [Message]
 // through the channel by adding it to a notification's Channels.
+//
+// Incoming notifications (messages and delivery statuses) are handled with
+// [WebhookVerify] and [WebhookReceive], which you register on a route yourself.
 package whatsapp
 
 import (
@@ -20,6 +23,7 @@ import (
 	"errors"
 	"fmt"
 	"log/slog"
+	"net/url"
 	"strings"
 	"sync/atomic"
 	"time"
@@ -50,6 +54,94 @@ type (
 	// APIError is Meta refusing a request.
 	APIError = core.APIError
 )
+
+// Webhook types of the core module, re-exported for the callback of
+// [WebhookReceive].
+type (
+	// Webhook is a notification Meta posts to the webhook URL.
+	Webhook = core.Webhook
+	// WebhookEntry is one WhatsApp Business Account's part of a notification.
+	WebhookEntry = core.WebhookEntry
+	// WebhookChange is one changed field, usually "messages".
+	WebhookChange = core.WebhookChange
+	// WebhookValue is the payload of a change.
+	WebhookValue = core.WebhookValue
+	// WebhookMetadata identifies the business phone number of a change.
+	WebhookMetadata = core.WebhookMetadata
+	// WebhookContact is the profile of a customer.
+	WebhookContact = core.WebhookContact
+	// WebhookMessage is one inbound message.
+	WebhookMessage = core.WebhookMessage
+	// WebhookStatus is a delivery update for a message you sent.
+	WebhookStatus = core.WebhookStatus
+	// WebhookError is an error object of a notification.
+	WebhookError = core.WebhookError
+	// WebhookConfig holds the secrets of the webhook handler.
+	WebhookConfig = core.WebhookConfig
+	// WebhookOption customizes the webhook handler.
+	WebhookOption = core.WebhookOption
+	// InboundMessage is an inbound message with its phone number and contact name.
+	InboundMessage = core.InboundMessage
+	// StatusUpdate is a delivery update with its phone number.
+	StatusUpdate = core.StatusUpdate
+	// TextContent is the body of a text message.
+	TextContent = core.TextContent
+	// MediaContent describes an image, document, audio, video or sticker.
+	MediaContent = core.MediaContent
+	// LocationContent is a shared location.
+	LocationContent = core.LocationContent
+	// ButtonContent is a tap on a quick reply button of a template.
+	ButtonContent = core.ButtonContent
+	// InteractiveContent is a reply to an interactive message.
+	InteractiveContent = core.InteractiveContent
+	// InteractiveReply is the button or list row the customer chose.
+	InteractiveReply = core.InteractiveReply
+	// ReactionContent is an emoji reaction to a message.
+	ReactionContent = core.ReactionContent
+	// MessageContext links a message to another one.
+	MessageContext = core.MessageContext
+	// Conversation is the conversation a status belongs to.
+	Conversation = core.Conversation
+	// Pricing is the pricing information of a status.
+	Pricing = core.Pricing
+)
+
+// SignatureHeader is the request header that carries Meta's HMAC of the body.
+const SignatureHeader = core.SignatureHeader
+
+// DefaultMaxWebhookBytes is the largest notification body read by default.
+const DefaultMaxWebhookBytes = core.DefaultMaxWebhookBytes
+
+// Delivery states of a [StatusUpdate].
+const (
+	// StatusSent means the message left WhatsApp's servers.
+	StatusSent = core.StatusSent
+	// StatusDelivered means the message reached the recipient's device.
+	StatusDelivered = core.StatusDelivered
+	// StatusRead means the recipient read the message.
+	StatusRead = core.StatusRead
+	// StatusFailed means the message could not be delivered.
+	StatusFailed = core.StatusFailed
+)
+
+// ParseWebhook decodes a notification body. See the core module.
+func ParseWebhook(body []byte) (Webhook, error) { return core.ParseWebhook(body) }
+
+// VerifySignature checks an X-Hub-Signature-256 header against the raw body.
+func VerifySignature(body []byte, header, appSecret string) error {
+	return core.VerifySignature(body, header, appSecret)
+}
+
+// VerifyChallenge answers Meta's verification handshake from the query string.
+func VerifyChallenge(query url.Values, verifyToken string) (string, error) {
+	return core.VerifyChallenge(query, verifyToken)
+}
+
+// WithMaxBodyBytes sets the largest notification body [WebhookReceive] reads.
+func WithMaxBodyBytes(n int64) WebhookOption { return core.WithMaxBodyBytes(n) }
+
+// WithWebhookLogger makes the webhook handlers log refused requests.
+func WithWebhookLogger(l *slog.Logger) WebhookOption { return core.WithWebhookLogger(l) }
 
 // MaxTextChars is WhatsApp's limit for a text message body.
 const MaxTextChars = core.MaxTextChars
@@ -84,6 +176,20 @@ const (
 	ErrInvalidTemplate = core.ErrInvalidTemplate
 	// ErrInvalidMedia means a media message has no link.
 	ErrInvalidMedia = core.ErrInvalidMedia
+	// ErrMissingVerifyToken means WHATSAPP_VERIFY_TOKEN is empty.
+	ErrMissingVerifyToken = core.ErrMissingVerifyToken
+	// ErrInvalidVerifyToken means the handshake token does not match.
+	ErrInvalidVerifyToken = core.ErrInvalidVerifyToken
+	// ErrInvalidVerifyRequest means the handshake query is malformed.
+	ErrInvalidVerifyRequest = core.ErrInvalidVerifyRequest
+	// ErrMissingAppSecret means WHATSAPP_APP_SECRET is empty.
+	ErrMissingAppSecret = core.ErrMissingAppSecret
+	// ErrInvalidSignature means the X-Hub-Signature-256 header is missing or wrong.
+	ErrInvalidSignature = core.ErrInvalidSignature
+	// ErrInvalidWebhook means the notification body cannot be parsed.
+	ErrInvalidWebhook = core.ErrInvalidWebhook
+	// ErrMissingMessageID means MarkAsRead was called without a message id.
+	ErrMissingMessageID = core.ErrMissingMessageID
 )
 
 // Category sentinels matching groups of Meta error codes.
@@ -113,7 +219,21 @@ type Config struct {
 	// Logging logs one debug line per send through slog.Default
 	// (WHATSAPP_LOGGING). Message texts are never logged.
 	Logging bool
+	// VerifyToken is the verify token typed in the Meta app dashboard
+	// (WHATSAPP_VERIFY_TOKEN). Needed by [WebhookVerify]. Never logged.
+	VerifyToken string
+	// AppSecret is the Meta app secret that signs notifications
+	// (WHATSAPP_APP_SECRET). Needed by [WebhookReceive]. Never logged.
+	AppSecret string
 }
+
+// String redacts the access token, the verify token and the app secret.
+func (c Config) String() string {
+	return fmt.Sprintf("%s webhook:%s", c.Config.String(), core.WebhookConfig{VerifyToken: c.VerifyToken, AppSecret: c.AppSecret})
+}
+
+// GoString makes %#v redact the secrets too.
+func (c Config) GoString() string { return c.String() }
 
 // Notifiable is implemented by recipients that can receive WhatsApp messages.
 // An empty number skips the channel for that recipient.
@@ -127,6 +247,7 @@ type Notifiable interface {
 type Package struct {
 	configure []func(*Config)
 	client    atomic.Pointer[core.Client]
+	webhook   atomic.Pointer[core.WebhookConfig]
 }
 
 // New returns the package. Each configure function changes the settings that
@@ -151,6 +272,7 @@ func (p *Package) Register(app *laravel.Registrar) error {
 		return err
 	}
 	p.client.Store(client)
+	p.webhook.Store(&core.WebhookConfig{VerifyToken: cfg.VerifyToken, AppSecret: cfg.AppSecret})
 
 	app.Services(p)
 	app.NotificationChannels(notification.NewChannel(ChannelName, Notifiable.WhatsAppNumber, p.send))
@@ -223,7 +345,9 @@ func configFromEnv(env *config.Env) Config {
 			RetrySleep:     time.Duration(env.Int("WHATSAPP_RETRY_SLEEP_MS", 1000)) * time.Millisecond,
 			Proxy:          env.String("WHATSAPP_PROXY", ""),
 		},
-		BaseURL: env.String("WHATSAPP_API_URL", ""),
-		Logging: env.Bool("WHATSAPP_LOGGING", false),
+		BaseURL:     env.String("WHATSAPP_API_URL", ""),
+		Logging:     env.Bool("WHATSAPP_LOGGING", false),
+		VerifyToken: strings.TrimSpace(env.String("WHATSAPP_VERIFY_TOKEN", "")),
+		AppSecret:   strings.TrimSpace(env.String("WHATSAPP_APP_SECRET", "")),
 	}
 }
