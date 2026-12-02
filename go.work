@@ -14,3 +14,14 @@ use (
 	./laravelgo/whatsapp
 	./laravelgo/turkiye
 )
+
+// Adaptörler çekirdeği yer tutucu v0.0.0 ile ister. Yayından önce
+// gerçek sürüm etiketlenir; yerelde bu satırlar çekirdeği diskten alır.
+replace (
+	github.com/ozkanozcan/ozsuite-go/netgsm v0.0.0 => ./netgsm
+	github.com/ozkanozcan/ozsuite-go/iletimerkezi v0.0.0 => ./iletimerkezi
+	github.com/ozkanozcan/ozsuite-go/mutlucell v0.0.0 => ./mutlucell
+	github.com/ozkanozcan/ozsuite-go/telegram v0.0.0 => ./telegram
+	github.com/ozkanozcan/ozsuite-go/whatsapp v0.0.0 => ./whatsapp
+	github.com/ozkanozcan/ozsuite-go/turkiye v0.0.0 => ./turkiye
+)

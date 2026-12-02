@@ -41,3 +41,41 @@ alabilsin.
 **Karar:** Çekirdek `net/http` kullanır (`WithHTTPClient` ile değiştirilebilir);
 adaptör Laravel'in `httpclient` paketini kullanmaz.
 **Gerekçe:** Çekirdek framework'ten bağımsız kalmalı; tek kod yolu.
+
+## 2026-12-02 - Hedef: saf Go çekirdek + Laravel Go adaptörü (kullanıcı kararı)
+**Karar:** Kullanıcı "Go core + adapter" seçeneğini onayladı.
+**Gerekçe:** Laravel Go v0.1.0 beta; framework riski adaptörde sınırlı kalır,
+çekirdek tüm Go ekosistemine açık, çekirdek yalnızca stdlib.
+**Reddedilen:** Yalnızca Laravel Go (tek modül) - kitle dar, bağımlılık ağır,
+kırıcı değişiklik tüm koda yayılır.
+
+## 2026-12-02 - Depo düzeni araştırması (tek depo, çok modül teyidi)
+**Karar:** Tek depo, paket başına çekirdek + adaptör modülü sürüyor.
+**Gerekçe:**
+- Çekirdek ile adaptör aynı modülde olamaz: Go 1.21+ kuralı, bir modülün `go`
+  satırı bağımlılıklarınınkinden küçük olamaz (go.dev/ref/mod). Laravel Go
+  `go 1.27` istediği için tek modül tüm çekirdek kullanıcılarını Go 1.27'ye
+  zorlardı. Go wiki de "ağır depo + hafif istemci API'si"ni ayrı modül
+  gerekçesi sayar.
+- go.dev/doc/modules/managing-source: çok modül, modüller ayrı
+  sürümlenecekse uygun; etiket alt dizin önekli (`netgsm/v0.1.0`).
+- Aynı düzeni kullanan aileler: aws-sdk-go-v2 (servis başına modül),
+  gofiber/contrib (middleware başına modül, `v3/zerolog/v1.1.13` etiketleri),
+  opentelemetry-go-contrib (entegrasyon başına modül).
+**Bilinen maliyet:** Go ekibi tek depo tek modülü "en basit" sayar. Yerelde
+adaptörün `require ... v0.0.0` satırları için go.work'te `replace` gerekir
+(eklendi); yayında önce çekirdek etiketlenir, sonra adaptör require'ı
+güncellenip etiketlenir.
+**Reddedilen:** Paket başına ayrı depo (gin-contrib tarzı) - 12 depo (ileride
+50+), her birinde yine çekirdek/adaptör ayrımı için çok modül gerekir veya
+depo sayısı ikiye katlanır. Tek modül - Go 1.27 zorunluluğu ve tek sürüm hattı.
+
+## 2026-12-02 - Yayın: public depo, v0.1.0 etiketleri, 15 dakikada bir paket (kullanıcı onayı)
+**Karar:** `github.com/ozkanozcan/ozsuite-go` public depo. Her paket push
+edilirken Go standardına uygun semver etiketi atılır: önce `<p>/v0.1.0`,
+sonra adaptör require'ı v0.1.0'a çekilip `laravelgo/<p>/v0.1.0`. Paketler
+15 dakika arayla yayınlanır (kullanıcı isteği).
+**Gerekçe:** Go ekosisteminde sürüm = git etiketi; etiketsiz modül
+pkg.go.dev'de sözde sürümle (pseudo-version) görünür ve kullanıcılar sabit
+sürüme bağlanamaz. v0.x: API kararlı değil (Laravel Go da v0.1.0 beta).
+**Reddedilen:** Etiketsiz push - Go paketlerinde alışılmış değil.
