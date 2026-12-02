@@ -13,6 +13,20 @@ use (
 	./laravelgo/telegram
 	./laravelgo/whatsapp
 	./laravelgo/turkiye
+	./slug
+	./breadcrumbs
+	./hashids
+	./twilio
+	./sendgrid
+	./captcha
+	./redirects
+	./laravelgo/slug
+	./laravelgo/breadcrumbs
+	./laravelgo/hashids
+	./laravelgo/twilio
+	./laravelgo/sendgrid
+	./laravelgo/captcha
+	./laravelgo/redirects
 )
 
 // Adaptörler çekirdeği yer tutucu v0.0.0 ile ister. Yayından önce
@@ -24,4 +38,11 @@ replace (
 	github.com/ozkanozcan/ozsuite-go/telegram v0.0.0 => ./telegram
 	github.com/ozkanozcan/ozsuite-go/whatsapp v0.0.0 => ./whatsapp
 	github.com/ozkanozcan/ozsuite-go/turkiye v0.0.0 => ./turkiye
+	github.com/ozkanozcan/ozsuite-go/slug v0.0.0 => ./slug
+	github.com/ozkanozcan/ozsuite-go/breadcrumbs v0.0.0 => ./breadcrumbs
+	github.com/ozkanozcan/ozsuite-go/hashids v0.0.0 => ./hashids
+	github.com/ozkanozcan/ozsuite-go/twilio v0.0.0 => ./twilio
+	github.com/ozkanozcan/ozsuite-go/sendgrid v0.0.0 => ./sendgrid
+	github.com/ozkanozcan/ozsuite-go/captcha v0.0.0 => ./captcha
+	github.com/ozkanozcan/ozsuite-go/redirects v0.0.0 => ./redirects
 )

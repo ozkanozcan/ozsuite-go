@@ -44,3 +44,15 @@ Rules:
 
 Report back (concise, under 300 words): files created, public API summary (types/functions), env var names,
 test count and the exact final vet/test output lines, any deviation from Rust crate behavior or open questions.
+
+## Addendum (second batch)
+- go.mod, go.sum (copied from laravelgo/netgsm) and LICENSE already exist in both of your module dirs; go.work
+  already lists them and has the local `replace` for the core. Do NOT run `go get` for the core module. If you
+  need a new third-party dependency in the adapter, stop and report instead (core must stay stdlib only).
+  After writing code run `go mod tidy` ONLY if vet/test complain about go.sum; never change the `require` line
+  of the core module (`v0.0.0`).
+- Add a CHANGELOG.md in each module dir with a "v0.1.0 - Initial release" entry.
+- Reference implementation for structure, naming, error style, tests and README layout: netgsm/ and laravelgo/netgsm/.
+- If the package has no HTTP provider, the HTTP-specific rules (APIError, WithHTTPClient, httptest) do not apply.
+- The tracker https://package-port.laravel.cloud lists the PHP package this ports; the README must name the PHP
+  package it corresponds to and state honestly what is and is not covered.

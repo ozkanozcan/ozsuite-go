@@ -6,7 +6,11 @@ public depo `github.com/ozkanozcan/ozsuite-go`. Yeni sürüm:
 `scripts/release.sh <paket> <sürüm>`.
 Sürümler: telegram ve whatsapp v0.2.0 (webhook), diğer dört paket v0.1.0.
 
+İkinci parti yazılıyor (workflow): slug, breadcrumbs, hashids, twilio, sendgrid,
+captcha, redirects. Takip listesi PR'ı: tighten/laravel-package-port#2 (telegram).
+
 ## Sıradaki
+- İkinci parti doğrulanınca v0.1.0 yayın + her biri için takip listesine PR.
 - pkg.go.dev sayfalarını kontrol et (indeksleme birkaç dakika sürebilir).
 - Canlı hesapla duman testi (kullanıcı anahtarlarıyla, `.env`): hiçbir sağlayıcı
   gerçek API'ye karşı denenmedi; Rust crate'leriyle aynı istek biçimi.

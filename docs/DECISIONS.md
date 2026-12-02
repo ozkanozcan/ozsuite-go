@@ -79,3 +79,13 @@ sonra adaptör require'ı v0.1.0'a çekilip `laravelgo/<p>/v0.1.0`. Paketler
 pkg.go.dev'de sözde sürümle (pseudo-version) görünür ve kullanıcılar sabit
 sürüme bağlanamaz. v0.x: API kararlı değil (Laravel Go da v0.1.0 beta).
 **Reddedilen:** Etiketsiz push - Go paketlerinde alışılmış değil.
+
+## 2026-12-02 - İkinci parti: package-port listesindeki Go boşlukları
+**Karar:** package-port.laravel.cloud (Tighten'ın en popüler 200 Laravel PHP
+paketi takip listesi) Go sütununda "Needs port" olan ve Rust karşılığı zaten
+yazılmış 7 paket Go'ya taşınıyor: slug, breadcrumbs, hashids, twilio,
+sendgrid, captcha, redirects. Her yayınlanan port için listeye PR açılır.
+**Gerekçe:** Mantık Rust'ta hazır, taşıma ucuz; liste Laravel Go kitlesinin
+baktığı yer, her satır doğrudan görünürlük. Kullanıcı kararı bana bıraktı.
+**Reddedilen:** Listedeki büyük paketler (sanctum, horizon, telescope vb.) -
+kapsamı büyük, framework'e sıkı bağlı, v0.1.0 beta API'sinde riskli.
