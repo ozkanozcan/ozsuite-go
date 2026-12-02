@@ -2,15 +2,16 @@
 
 ## Şu an
 İlk parti yayında: 6 paket x (çekirdek + Laravel Go adaptörü) = 12 modül,
-hepsi v0.1.0, public depo `github.com/ozkanozcan/ozsuite-go`. Yeni sürüm:
+public depo `github.com/ozkanozcan/ozsuite-go`. Yeni sürüm:
 `scripts/release.sh <paket> <sürüm>`.
+Sürümler: telegram ve whatsapp v0.2.0 (webhook), diğer dört paket v0.1.0.
 
 ## Sıradaki
 - pkg.go.dev sayfalarını kontrol et (indeksleme birkaç dakika sürebilir).
 - Canlı hesapla duman testi (kullanıcı anahtarlarıyla, `.env`): hiçbir sağlayıcı
   gerçek API'ye karşı denenmedi; Rust crate'leriyle aynı istek biçimi.
-- Kullanıcı kararı bekleyen: Telegram/WhatsApp webhook yardımcıları (Rust
-  crate'lerinde yok, eklenmedi).
+- Rust crate'lerine webhook: ayrı oturumlarda (laravel-telegram-rust,
+  laravel-whatsapp-rust). PHP paketleri: kullanıcı kararı bekliyor.
 - Sonraki partiler: kargo, diğer ozsuite crate'leri.
 
 ## Yayın (kullanıcı onayıyla)
