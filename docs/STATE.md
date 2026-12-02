@@ -6,7 +6,8 @@
 diğerleri v0.1.0. Yeni sürüm: `scripts/release.sh <paket> <sürüm>` (kaldığı
 yerden devam eder; proxy.golang.org GitHub'a ulaşamazsa bekle, tekrar çalıştır).
 Takip listesi (package-port.laravel.cloud) PR'ları: tighten/laravel-package-port
-#2 (telegram) ve bu oturumda açılan iki PR (HISTORY'de numaraları).
+#2 (telegram), #3 (sekiz "Needs port" satırı), #4 (qrcode, purifier, barcode,
+geoip ana kayıt; holidays ve telegram-bot-sdk yalnızca alternatif).
 
 ## Sıradaki
 - Takip listesi PR'larına gelen yorumları yanıtla.
