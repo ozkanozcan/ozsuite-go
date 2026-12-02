@@ -11,7 +11,8 @@
 //	Packages: []laravel.Package{telegram.New()},
 //
 // then reach the client from any context with [From], or send a [Message]
-// through the channel by adding it to a notification's Channels.
+// through the channel by adding it to a notification's Channels. To receive
+// updates, set TELEGRAM_WEBHOOK_SECRET and register [Webhook] as a route.
 package telegram
 
 import (
@@ -27,6 +28,7 @@ import (
 	laravel "go.laravel.com"
 	"go.laravel.com/config"
 	"go.laravel.com/notification"
+	"go.laravel.com/web"
 )
 
 // ChannelName is the name of the notification channel. Queued jobs record it,
@@ -53,6 +55,54 @@ type (
 	BotInfo = core.BotInfo
 	// APIError is Telegram refusing a request.
 	APIError = core.APIError
+	// Update is one incoming update received through the webhook.
+	Update = core.Update
+	// UpdateKind names which field of an Update is set.
+	UpdateKind = core.UpdateKind
+	// IncomingMessage is a message received from Telegram (the outgoing one is Message).
+	IncomingMessage = core.IncomingMessage
+	// User is a Telegram user or bot.
+	User = core.User
+	// Chat is a private chat, group, supergroup or channel.
+	Chat = core.Chat
+	// MessageEntity is a piece of special text, such as a bot command.
+	MessageEntity = core.MessageEntity
+	// PhotoSize is one size of a received photo.
+	PhotoSize = core.PhotoSize
+	// Document is a received file.
+	Document = core.Document
+	// CallbackQuery is the press of an inline callback button.
+	CallbackQuery = core.CallbackQuery
+	// ChatMemberUpdated is a change of a chat member's status.
+	ChatMemberUpdated = core.ChatMemberUpdated
+	// ChatMember is a member's user and status.
+	ChatMember = core.ChatMember
+	// WebhookConfig is the setWebhook request.
+	WebhookConfig = core.WebhookConfig
+	// WebhookInfo is the getWebhookInfo answer.
+	WebhookInfo = core.WebhookInfo
+	// CallbackAnswer is the answerCallbackQuery request.
+	CallbackAnswer = core.CallbackAnswer
+	// WebhookOption customizes Webhook.
+	WebhookOption = core.WebhookOption
+)
+
+// Update kinds.
+const (
+	// UpdateUnknown is an update type the package does not model.
+	UpdateUnknown = core.UpdateUnknown
+	// UpdateMessage is a new message.
+	UpdateMessage = core.UpdateMessage
+	// UpdateEditedMessage is an edited message.
+	UpdateEditedMessage = core.UpdateEditedMessage
+	// UpdateChannelPost is a new channel post.
+	UpdateChannelPost = core.UpdateChannelPost
+	// UpdateEditedChannelPost is an edited channel post.
+	UpdateEditedChannelPost = core.UpdateEditedChannelPost
+	// UpdateCallbackQuery is an inline callback button press.
+	UpdateCallbackQuery = core.UpdateCallbackQuery
+	// UpdateMyChatMember is a change of the bot's own membership of a chat.
+	UpdateMyChatMember = core.UpdateMyChatMember
 )
 
 // Parse modes.
@@ -73,6 +123,12 @@ var (
 	URLButton = core.URLButton
 	// CallbackButton returns a button that sends callback data to the bot.
 	CallbackButton = core.CallbackButton
+	// WithMaxBodyBytes sets the largest accepted webhook body (default 1 MiB).
+	WithMaxBodyBytes = core.WithMaxBodyBytes
+	// VerifySecretToken checks a request's secret token header in constant time.
+	VerifySecretToken = core.VerifySecretToken
+	// ParseUpdate decodes one update from a reader, with a size limit.
+	ParseUpdate = core.ParseUpdate
 )
 
 // Local errors and category sentinels of the core module, for errors.Is. For
@@ -92,7 +148,24 @@ const (
 	ErrInvalidParseMode = core.ErrInvalidParseMode
 	// ErrInvalidButton means a malformed inline button.
 	ErrInvalidButton = core.ErrInvalidButton
+	// ErrMissingSecret means TELEGRAM_WEBHOOK_SECRET is not set, so the webhook refuses to run.
+	ErrMissingSecret = core.ErrMissingSecret
+	// ErrInvalidSecretToken means the secret token header is missing or wrong.
+	ErrInvalidSecretToken = core.ErrInvalidSecretToken
+	// ErrInvalidSecret means a secret token Telegram would refuse.
+	ErrInvalidSecret = core.ErrInvalidSecret
+	// ErrMissingWebhookURL means SetWebhook was called without a URL.
+	ErrMissingWebhookURL = core.ErrMissingWebhookURL
+	// ErrMissingCallbackID means AnswerCallbackQuery had no callback query id.
+	ErrMissingCallbackID = core.ErrMissingCallbackID
+	// ErrInvalidUpdate means a body that is not a Telegram update.
+	ErrInvalidUpdate = core.ErrInvalidUpdate
+	// ErrBodyTooLarge means an update body over the size limit.
+	ErrBodyTooLarge = core.ErrBodyTooLarge
 )
+
+// SecretTokenHeader is the request header carrying the webhook secret token.
+const SecretTokenHeader = core.SecretTokenHeader
 
 // Category sentinels matching groups of Telegram error codes.
 var (
@@ -120,6 +193,10 @@ type Config struct {
 	// Logging logs one debug line per sent message through slog.Default
 	// (TELEGRAM_LOGGING). Message texts are never logged.
 	Logging bool
+	// WebhookSecret is the secret token Telegram sends with every webhook
+	// update (TELEGRAM_WEBHOOK_SECRET). Webhook refuses to serve without it.
+	// Pass the same value in WebhookConfig.SecretToken to SetWebhook.
+	WebhookSecret string
 }
 
 // Notifiable is implemented by recipients that can receive Telegram messages.
@@ -135,6 +212,7 @@ type Notifiable interface {
 type Package struct {
 	configure []func(*Config)
 	client    atomic.Pointer[core.Client]
+	secret    atomic.Pointer[string]
 }
 
 // New returns the package. Each configure function changes the settings that
@@ -158,7 +236,13 @@ func (p *Package) Register(app *laravel.Registrar) error {
 	if err != nil {
 		return err
 	}
+	if cfg.WebhookSecret != "" {
+		if err := (core.WebhookConfig{URL: "-", SecretToken: cfg.WebhookSecret}).Validate(); err != nil {
+			return fmt.Errorf("%w: TELEGRAM_WEBHOOK_SECRET: %w", core.ErrInvalidConfig, err)
+		}
+	}
 	p.client.Store(client)
+	p.secret.Store(&cfg.WebhookSecret)
 
 	app.Services(p)
 	app.NotificationChannels(notification.NewChannel(ChannelName, Notifiable.TelegramChatID, p.send))
@@ -173,6 +257,35 @@ func (p *Package) Client() *Client { return p.client.Load() }
 // laravel.ServicesOf it panics when the application did not install the package.
 func From(ctx context.Context) *Client {
 	return laravel.ServicesOf[*Package](ctx).Client()
+}
+
+// WebhookSecret returns the secret token read from TELEGRAM_WEBHOOK_SECRET, or
+// "" when none is set or before Register.
+func (p *Package) WebhookSecret() string {
+	if s := p.secret.Load(); s != nil {
+		return *s
+	}
+
+	return ""
+}
+
+// Webhook returns a route handler for Telegram's webhook calls, using the
+// secret from TELEGRAM_WEBHOOK_SECRET. It answers 405 to anything but POST, 401
+// for a missing or wrong secret token header, 413 for an oversize body, 400 for
+// a body that is not an update, 500 when fn returns an error (Telegram then
+// redelivers the update, so make fn idempotent) and 200 otherwise. fn gets the
+// request context, so [From] works inside it.
+//
+// Without a secret every request gets 500 and fn is never called. Register the
+// route in routes/api.go, or in a Bare route function, which have no CSRF check;
+// the package does not register a route itself. Like laravel.ServicesOf, it
+// panics when the application did not install the package.
+func Webhook(fn func(ctx context.Context, u Update) error, opts ...WebhookOption) func(r *web.Request) *web.Response {
+	return func(r *web.Request) *web.Response {
+		secret := laravel.ServicesOf[*Package](r).WebhookSecret()
+
+		return web.WrapHandler(core.NewWebhookHandler(secret, fn, opts...))(r)
+	}
 }
 
 // send delivers one message to one route. The chat is the message's own To,
@@ -228,5 +341,7 @@ func configFromEnv(env *config.Env) Config {
 		},
 		BaseURL: env.String("TELEGRAM_API_URL", ""),
 		Logging: env.Bool("TELEGRAM_LOGGING", false),
+
+		WebhookSecret: env.String("TELEGRAM_WEBHOOK_SECRET", ""),
 	}
 }

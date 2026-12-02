@@ -53,6 +53,7 @@ error, so the application refuses to start, when `TELEGRAM_BOT_TOKEN` is missing
 | `TELEGRAM_RETRY_SLEEP_MS` | `1000` | Wait between retries when Telegram sends no `retry_after`. |
 | `TELEGRAM_PROXY` | none | Proxy URL. |
 | `TELEGRAM_LOGGING` | `false` | One debug log line per message (texts are never logged). |
+| `TELEGRAM_WEBHOOK_SECRET` | none | Secret token for incoming webhook updates (1 to 256 characters of `A-Za-z0-9_-`). Required to use `telegram.Webhook`. Also `Config.WebhookSecret`. |
 
 ## Notifications
 
@@ -97,7 +98,65 @@ raw, err := client.Request(ctx, "getChat", map[string]any{"chat_id": 42})
 ```
 
 The adapter re-exports `Client`, `Message`, `Button`, `ParseMode`, `SentMessage`, `BotInfo`, `APIError`, `NewMessage`,
-`URLButton`, `CallbackButton` and the error sentinels. See the core README for the full client API.
+`URLButton`, `CallbackButton`, the error sentinels and, for webhooks, `Update`, `UpdateKind` (and the `Update...` kinds),
+`IncomingMessage`, `User`, `Chat`, `MessageEntity`, `PhotoSize`, `Document`, `CallbackQuery`, `ChatMemberUpdated`,
+`ChatMember`, `WebhookConfig`, `WebhookInfo`, `CallbackAnswer`, `WebhookOption`, `WithMaxBodyBytes`,
+`VerifySecretToken`, `ParseUpdate` and `SecretTokenHeader`. See the core README for the full client API.
+
+## Webhooks
+
+Since v0.2.0 your application can receive updates (messages, callback button presses, membership changes) through a
+Telegram webhook. Set `TELEGRAM_WEBHOOK_SECRET` in `.env` to a random string such as the output of
+`openssl rand -hex 32`, and register `telegram.Webhook` as a route. The package never registers a route itself.
+
+```go
+// routes/api.go - answers at /api/telegram/webhook, stateless, no CSRF check.
+func API(route *routing.Router, cfg *config.Config) {
+	route.Post("/telegram/webhook", telegram.Webhook(bot.HandleUpdate))
+}
+
+// bot/bot.go
+func HandleUpdate(ctx context.Context, u telegram.Update) error {
+	client := telegram.From(ctx)
+
+	switch u.Kind() {
+	case telegram.UpdateMessage:
+		chat, _ := u.ChatID()
+		_, err := client.SendText(ctx, strconv.FormatInt(chat, 10), "You said: "+u.Message.Text)
+		return err
+	case telegram.UpdateCallbackQuery:
+		return client.AnswerCallbackQuery(ctx, telegram.CallbackAnswer{CallbackQueryID: u.CallbackQuery.ID, Text: "Done"})
+	}
+
+	return nil // other kinds are acknowledged and ignored
+}
+```
+
+Then tell Telegram the URL once (for example from a console command), with the same secret:
+
+```go
+err := telegram.From(ctx).SetWebhook(ctx, telegram.WebhookConfig{
+	URL:         "https://example.com/api/telegram/webhook",
+	SecretToken: pkg.WebhookSecret(), // pkg is your *telegram.Package, or read TELEGRAM_WEBHOOK_SECRET again
+})
+```
+
+`GetWebhookInfo` shows pending updates and the last delivery error, `DeleteWebhook(ctx, dropPending)` removes the webhook.
+
+`telegram.Webhook(fn, opts...)` returns a `func(r *web.Request) *web.Response`. It answers `405` to anything but POST,
+`401` when the `X-Telegram-Bot-Api-Secret-Token` header is missing or wrong (compared in constant time), `413` for a
+body over 1 MiB (`telegram.WithMaxBodyBytes(n)`), `400` for a body that is not an update, `500` when your function
+returns an error, and `200` otherwise. A `500` makes Telegram deliver the same update again, so keep the function
+idempotent (`u.UpdateID` is unique) and return an error only for failures worth retrying; slow work belongs on a queue.
+Your function gets the request context, so `telegram.From(ctx)` and the other services work inside it.
+
+**The secret is required.** Without `TELEGRAM_WEBHOOK_SECRET` every request gets `500` and your function never runs:
+the handler refuses to accept unverified updates. A malformed secret stops the application from booting.
+
+CSRF: Telegram is not a browser and cannot send a CSRF token. Routes in `routes/api.go` and in `Bare` routes
+(`laravel.Routes{Bare: ...}`, for a path outside `/api`) have no CSRF check, which is what Laravel Go's docs recommend for
+webhooks. If you must use `routes/web.go`, exclude the path with `route.Post(...).Without(middleware.ValidateCSRFToken{})`.
+Telegram posts only to HTTPS URLs on ports 443, 80, 88 or 8443.
 
 ## Error handling
 
@@ -125,6 +184,19 @@ notification.Send(client.Context(), InvoicePaid{...}, &user)
 ```
 
 To assert on notifications without any HTTP, install `notificationtest.New(client)`.
+
+Webhook routes are tested by posting to them with the secret header:
+
+```go
+app := laraveltest.New(t, laravel.Options{
+	Packages: []laravel.Package{telegram.New()},
+	Routes:   laravel.Routes{API: routes.API},
+}, laraveltest.Env(map[string]string{"TELEGRAM_BOT_TOKEN": "123456:test", "TELEGRAM_WEBHOOK_SECRET": "test-secret"}))
+
+app.WithHeader(telegram.SecretTokenHeader, "test-secret").
+	PostBody("/api/telegram/webhook", "application/json", []byte(`{"update_id":1,"message":{"message_id":1,"chat":{"id":5,"type":"private"},"date":1,"text":"hi"}}`)).
+	AssertOK()
+```
 
 ## License
 
