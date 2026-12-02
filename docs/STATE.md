@@ -18,6 +18,24 @@ captcha, redirects. Takip listesi PR'ı: tighten/laravel-package-port#2 (telegra
   laravel-whatsapp-rust). PHP paketleri: kullanıcı kararı bekliyor.
 - Sonraki partiler: kargo, diğer ozsuite crate'leri.
 
+## Üçüncü parti adayları (kullanıcı önerisi, ikinci partiden sonra)
+package-port listesinde Rust'ta bizim port'umuz olup Go sütununda "Equivalent,
+not a Laravel package" (genel bir Go kütüphanesi) görünen satırlar. Bunlara
+Laravel Go'ya özel paket yazıp listede ana kayıt yapmak, mevcut kütüphaneyi
+`alternatives` altında bırakmak:
+- qrcode (simplesoftwareio/simple-qrcode, 1.7M/ay) - şu an yeqown/go-qrcode
+- purifier (mews/purifier 1.4M + stevebauman/purify 636k) - bluemonday
+- barcode (milon/barcode, 770k) - boombuler/barcode
+- geoip (torann/geoip 721k + stevebauman/location 545k) - geoip2-golang
+- holidays (spatie/holidays, 199k) - rickar/cal
+- captcha görsel (mews/captcha, 176k) - base64Captcha
+- telegram-bot-sdk (irazasyed, 224k): mevcut `telegram` paketimiz alternatif
+  olarak eklenebilir (tam Bot API SDK'sı değil, ana kayıt iddiası doğru olmaz).
+Karar notu: çekirdek "yalnızca stdlib" kuralı burada pahalı (QR, barkod, HTML
+temizleme sıfırdan yazılır). Seçenek: bu paketlerde olgun kütüphaneyi sarmak
+ve değeri Laravel Go entegrasyonunda (view func, doğrulama kuralı, servis,
+config) üretmek. Başlamadan önce DECISIONS'a yazılacak.
+
 ## Yayın (kullanıcı onayıyla)
 1. Modül yolu `github.com/ozkanozcan/ozsuite-go` - onaylandı.
 2. MIT LICENSE kökte ve her modül dizininde.
