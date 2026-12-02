@@ -1,0 +1,16 @@
+go 1.27
+
+use (
+	./netgsm
+	./iletimerkezi
+	./mutlucell
+	./telegram
+	./whatsapp
+	./turkiye
+	./laravelgo/netgsm
+	./laravelgo/iletimerkezi
+	./laravelgo/mutlucell
+	./laravelgo/telegram
+	./laravelgo/whatsapp
+	./laravelgo/turkiye
+)
