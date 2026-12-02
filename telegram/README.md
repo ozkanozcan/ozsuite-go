@@ -72,8 +72,54 @@ and tests (the server root, with or without a trailing slash or the legacy `/bot
 
 `Message` is a plain struct that round-trips through JSON; `NewMessage` and the `With...`, `HTML`, `Markdown`,
 `MarkdownV2` methods return modified copies. `Validate()` checks the text (1 to 4096 characters), the parse mode and
-the buttons (text, and exactly one of URL or callback data). Media and webhook methods beyond photo and document are
-reachable through `Request`; the Rust crate has no webhook helpers, so this module has none either.
+the buttons (text, and exactly one of URL or callback data). Media methods beyond photo and document are
+reachable through `Request`. Receiving updates through a webhook is covered below.
+
+## Webhooks
+
+Since v0.2.0 the module can receive updates through a webhook. Register the URL once, then serve it with an
+`http.Handler`:
+
+```go
+// One time: tell Telegram where to post updates. The secret is 1 to 256 characters of A-Z a-z 0-9 _ -.
+err := client.SetWebhook(ctx, telegram.WebhookConfig{
+	URL:            "https://example.com/telegram/webhook",
+	SecretToken:    os.Getenv("TELEGRAM_WEBHOOK_SECRET"),
+	AllowedUpdates: []string{"message", "callback_query"},
+})
+info, err := client.GetWebhookInfo(ctx) // info.PendingUpdateCount, info.LastErrorMessage
+err = client.DeleteWebhook(ctx, false)  // true also drops pending updates
+
+// Serve it. The handler checks the secret header, parses the update and calls your function.
+http.Handle("POST /telegram/webhook", telegram.NewWebhookHandler(os.Getenv("TELEGRAM_WEBHOOK_SECRET"),
+	func(ctx context.Context, u telegram.Update) error {
+		switch u.Kind() {
+		case telegram.UpdateMessage:
+			chat, _ := u.ChatID()
+			_, err := client.SendText(ctx, strconv.FormatInt(chat, 10), "You said: "+u.Message.Text)
+			return err
+		case telegram.UpdateCallbackQuery:
+			return client.AnswerCallbackQuery(ctx, telegram.CallbackAnswer{CallbackQueryID: u.CallbackQuery.ID, Text: "Done"})
+		}
+		return nil // ignore other kinds
+	}))
+```
+
+The handler answers `405` to anything but POST, `401` when the `X-Telegram-Bot-Api-Secret-Token` header is missing or
+wrong, `413` for a body over 1 MiB (`WithMaxBodyBytes` changes it), `400` for a body that is not an update, `500` when
+your function returns an error (Telegram then redelivers the update, so make the function idempotent, `Update.UpdateID`
+is unique) and `200` otherwise. Your function gets the request context.
+
+**A secret is required.** `VerifySecretToken(r, secret)` compares the header in constant time and returns
+`ErrMissingSecret` for an empty secret instead of skipping the check, because an unverified endpoint accepts forged
+updates from anyone who knows its URL. `NewWebhookHandler` with an empty secret answers every request `500` and never
+calls your function. `ErrInvalidSecretToken` is the wrong or missing header.
+
+`ParseUpdate(io.Reader)` decodes an update on its own (at most 1 MiB, unknown fields ignored). `Update` has the optional
+fields `Message`, `EditedMessage`, `ChannelPost`, `EditedChannelPost`, `CallbackQuery` and `MyChatMember`; `Kind()`
+says which is set and `ChatID()` returns its chat. `IncomingMessage` is the received message (the name `Message` is
+the outgoing one), with `User`, `Chat`, `MessageEntity`, `PhotoSize`, `Document`, `CallbackQuery`,
+`ChatMemberUpdated` and `ChatMember` beside it. Telegram only posts to HTTPS URLs on ports 443, 80, 88 and 8443.
 
 ## Errors
 
@@ -86,7 +132,9 @@ context is done.
 - Match errors with `errors.Is`: a category sentinel (`ErrBadRequest`, `ErrUnauthorized`, `ErrForbidden`, `ErrNotFound`,
   `ErrRateLimited`, `ErrServer`) or an exact code, `errors.Is(err, &telegram.APIError{Code: 403})`.
 - Local problems wrap exported sentinels: `ErrInvalidConfig` (also `ErrMissingToken`, `ErrInvalidParseMode`),
-  `ErrMissingChatID`, `ErrEmptyMessage`, `ErrMessageTooLong`, `ErrInvalidButton`, `ErrMissingMedia`, `ErrMissingMethod`.
+  `ErrMissingChatID`, `ErrEmptyMessage`, `ErrMessageTooLong`, `ErrInvalidButton`, `ErrMissingMedia`, `ErrMissingMethod`,
+  and for webhooks `ErrMissingSecret`, `ErrInvalidSecretToken`, `ErrInvalidSecret`, `ErrMissingWebhookURL`,
+  `ErrMissingCallbackID`, `ErrInvalidUpdate`, `ErrBodyTooLarge`.
 - `Permanent() bool` is on `*APIError` and on every local error. It is true for client errors that cannot succeed on
   retry (400, 401, 403, 404, 409 and so on) and local validation errors. It is false for 429 (rate limit, wait
   `RetryAfter`), 5xx and transport failures. Laravel Go's queue reads it to stop retrying.
