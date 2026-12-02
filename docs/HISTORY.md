@@ -11,3 +11,9 @@
 - 2026-12-02 - telegram ve whatsapp v0.2.0: webhook doğrulama (gizli anahtar,
   HMAC imza, challenge), Update/Webhook ayrıştırma, hazır http.Handler, Laravel Go
   handler'ları, MarkAsRead, AnswerCallbackQuery. gofmt, vet, `go test -race` temiz.
+- 2026-12-03 - İkinci parti v0.1.0: slug, breadcrumbs, hashids, twilio, sendgrid, captcha,
+  redirects. Hashids referans vektörleriyle, redirects açık yönlendirme girdileriyle
+  ayrıca sınandı. 14 modülde gofmt, vet, `go test -race` temiz.
+- 2026-12-03 - Üçüncü parti v0.1.0: qrcode, purifier, barcode, geoip (olgun kütüphane
+  üzerine), holidays (saf Go). TR 2025-2026 tatilleri ve 15 XSS girdisi ayrıca sınandı.
+  12 adaptörün hepsi boş bir projede GOWORK=off ile birlikte derlendi.

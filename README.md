@@ -11,14 +11,29 @@ location data. Every package has two modules:
 
 These are community packages, not official Laravel packages.
 
-| Package | Core module | Laravel Go adapter |
-|---|---|---|
-| NetGSM SMS | [`netgsm`](netgsm) | [`laravelgo/netgsm`](laravelgo/netgsm) |
-| İleti Merkezi SMS | [`iletimerkezi`](iletimerkezi) | [`laravelgo/iletimerkezi`](laravelgo/iletimerkezi) |
-| Mutlucell SMS | [`mutlucell`](mutlucell) | [`laravelgo/mutlucell`](laravelgo/mutlucell) |
-| Telegram Bot API | [`telegram`](telegram) | [`laravelgo/telegram`](laravelgo/telegram) |
-| WhatsApp Business Cloud API | [`whatsapp`](whatsapp) | [`laravelgo/whatsapp`](laravelgo/whatsapp) |
-| Turkey provinces, districts, regions, postal codes | [`turkiye`](turkiye) | [`laravelgo/turkiye`](laravelgo/turkiye) |
+| Package | Core module | Laravel Go adapter | PHP counterpart |
+|---|---|---|---|
+| NetGSM SMS | [`netgsm`](netgsm) | [`laravelgo/netgsm`](laravelgo/netgsm) | - |
+| İleti Merkezi SMS | [`iletimerkezi`](iletimerkezi) | [`laravelgo/iletimerkezi`](laravelgo/iletimerkezi) | - |
+| Mutlucell SMS | [`mutlucell`](mutlucell) | [`laravelgo/mutlucell`](laravelgo/mutlucell) | - |
+| Telegram Bot API (notifications, webhooks) | [`telegram`](telegram) | [`laravelgo/telegram`](laravelgo/telegram) | `laravel-notification-channels/telegram` |
+| WhatsApp Business Cloud API (notifications, webhooks) | [`whatsapp`](whatsapp) | [`laravelgo/whatsapp`](laravelgo/whatsapp) | - |
+| Twilio SMS, MMS, calls | [`twilio`](twilio) | [`laravelgo/twilio`](laravelgo/twilio) | `laravel-notification-channels/twilio` |
+| SendGrid mailer | [`sendgrid`](sendgrid) | [`laravelgo/sendgrid`](laravelgo/sendgrid) | `s-ichikawa/laravel-sendgrid-driver` |
+| Turkey provinces, districts, regions, postal codes | [`turkiye`](turkiye) | [`laravelgo/turkiye`](laravelgo/turkiye) | - |
+| Slugs for models | [`slug`](slug) | [`laravelgo/slug`](laravelgo/slug) | `spatie/laravel-sluggable`, `cviebrock/eloquent-sluggable` |
+| Breadcrumbs | [`breadcrumbs`](breadcrumbs) | [`laravelgo/breadcrumbs`](laravelgo/breadcrumbs) | `diglactic/laravel-breadcrumbs` |
+| Hashids | [`hashids`](hashids) | [`laravelgo/hashids`](laravelgo/hashids) | `vinkla/hashids` |
+| reCAPTCHA, hCaptcha, Turnstile | [`captcha`](captcha) | [`laravelgo/captcha`](laravelgo/captcha) | `anhskohbo/no-captcha` |
+| Redirects for missing pages | [`redirects`](redirects) | [`laravelgo/redirects`](laravelgo/redirects) | `spatie/laravel-missing-page-redirector` |
+| QR codes | [`qrcode`](qrcode) | [`laravelgo/qrcode`](laravelgo/qrcode) | `simplesoftwareio/simple-qrcode` |
+| HTML purifier | [`purifier`](purifier) | [`laravelgo/purifier`](laravelgo/purifier) | `mews/purifier`, `stevebauman/purify` |
+| Barcodes | [`barcode`](barcode) | [`laravelgo/barcode`](laravelgo/barcode) | `milon/barcode` |
+| GeoIP | [`geoip`](geoip) | [`laravelgo/geoip`](laravelgo/geoip) | `torann/geoip`, `stevebauman/location` |
+| Public holidays | [`holidays`](holidays) | [`laravelgo/holidays`](laravelgo/holidays) | `spatie/holidays` |
+
+Most core modules use only the standard library. `qrcode`, `purifier`, `barcode` and `geoip` build on one mature
+library each (named in their READMEs).
 
 ## Install
 

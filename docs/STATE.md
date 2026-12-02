@@ -1,40 +1,24 @@
 # Durum
 
 ## Şu an
-İlk parti yayında: 6 paket x (çekirdek + Laravel Go adaptörü) = 12 modül,
-public depo `github.com/ozkanozcan/ozsuite-go`. Yeni sürüm:
-`scripts/release.sh <paket> <sürüm>`.
-Sürümler: telegram ve whatsapp v0.2.0 (webhook), diğer dört paket v0.1.0.
-
-İkinci parti yazılıyor (workflow): slug, breadcrumbs, hashids, twilio, sendgrid,
-captcha, redirects. Takip listesi PR'ı: tighten/laravel-package-port#2 (telegram).
+18 paket x (çekirdek + Laravel Go adaptörü) = 36 modül yayında, public depo
+`github.com/ozkanozcan/ozsuite-go`. Sürümler: telegram ve whatsapp v0.2.0,
+diğerleri v0.1.0. Yeni sürüm: `scripts/release.sh <paket> <sürüm>` (kaldığı
+yerden devam eder; proxy.golang.org GitHub'a ulaşamazsa bekle, tekrar çalıştır).
+Takip listesi (package-port.laravel.cloud) PR'ları: tighten/laravel-package-port
+#2 (telegram) ve bu oturumda açılan iki PR (HISTORY'de numaraları).
 
 ## Sıradaki
-- İkinci parti doğrulanınca v0.1.0 yayın + her biri için takip listesine PR.
-- pkg.go.dev sayfalarını kontrol et (indeksleme birkaç dakika sürebilir).
-- Canlı hesapla duman testi (kullanıcı anahtarlarıyla, `.env`): hiçbir sağlayıcı
-  gerçek API'ye karşı denenmedi; Rust crate'leriyle aynı istek biçimi.
-- Rust crate'lerine webhook: ayrı oturumlarda (laravel-telegram-rust,
-  laravel-whatsapp-rust). PHP paketleri: kullanıcı kararı bekliyor.
-- Sonraki partiler: kargo, diğer ozsuite crate'leri.
-
-## Üçüncü parti adayları (kullanıcı önerisi, ikinci partiden sonra)
-package-port listesinde Rust'ta bizim port'umuz olup Go sütununda "Equivalent,
-not a Laravel package" (genel bir Go kütüphanesi) görünen satırlar. Bunlara
-Laravel Go'ya özel paket yazıp listede ana kayıt yapmak, mevcut kütüphaneyi
-`alternatives` altında bırakmak:
-- qrcode (simplesoftwareio/simple-qrcode, 1.7M/ay) - şu an yeqown/go-qrcode
-- purifier (mews/purifier 1.4M + stevebauman/purify 636k) - bluemonday
-- barcode (milon/barcode, 770k) - boombuler/barcode
-- geoip (torann/geoip 721k + stevebauman/location 545k) - geoip2-golang
-- holidays (spatie/holidays, 199k) - rickar/cal
-- captcha görsel (mews/captcha, 176k) - base64Captcha
-- telegram-bot-sdk (irazasyed, 224k): mevcut `telegram` paketimiz alternatif
-  olarak eklenebilir (tam Bot API SDK'sı değil, ana kayıt iddiası doğru olmaz).
-Karar notu: çekirdek "yalnızca stdlib" kuralı burada pahalı (QR, barkod, HTML
-temizleme sıfırdan yazılır). Seçenek: bu paketlerde olgun kütüphaneyi sarmak
-ve değeri Laravel Go entegrasyonunda (view func, doğrulama kuralı, servis,
-config) üretmek. Başlamadan önce DECISIONS'a yazılacak.
+- Takip listesi PR'larına gelen yorumları yanıtla.
+- Canlı hesapla duman testi (kullanıcı anahtarlarıyla, `.env`): hiçbir HTTP
+  sağlayıcısı gerçek API'ye karşı denenmedi. geoip'te ipdata ve ipgeolocation
+  istek biçimleri yalnızca sahte sunucuyla sınandı.
+- mews/captcha (görsel captcha) Go paketi: kütüphane lisansı netleşince.
+- holidays: 26 ülke var; spatie/holidays kapsamına yaklaşmak için ülke ekleme.
+- PHP `laravel-mutlucell` paketi: kullanıcı kararı bekliyor.
+- Sonraki partiler: kargo, diğer ozsuite crate'leri (iban, vat, national-ids,
+  postcodes, mailgun, postmark, sqids, world).
+- awesome-go ve ozkanozcan.com Go bölümü (site oturumunda).
 
 ## Yayın (kullanıcı onayıyla)
 1. Modül yolu `github.com/ozkanozcan/ozsuite-go` - onaylandı.
