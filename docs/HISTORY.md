@@ -5,3 +5,6 @@
 - 2026-12-02 - turkiye, netgsm, iletimerkezi, mutlucell, telegram, whatsapp:
   çekirdek + laravelgo adaptörü. 12 modülde gofmt, `go vet`, `go test -race`
   temiz; httptest sahte sunucular, gerçek API çağrısı yok.
+- 2026-12-02 - Yayın: 12 modül v0.1.0 (GitHub public depo + proxy.golang.org).
+  Her adaptör GOWORK=off ile yayındaki çekirdeğe karşı test edildi; turkiye
+  boş bir projede `go get` + `go run` ile denendi.
