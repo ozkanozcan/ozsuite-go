@@ -96,6 +96,30 @@ func runs(row []bool, fn func(start, n int)) {
 	}
 }
 
+// rects calls fn for every dark rectangle of the code, in pixels from the top
+// left corner of the image. Codes with bars of different heights give one
+// rectangle per bar, the others one per run of dark modules in a row.
+func (e *Encoded) rects(l layout, fn func(x, y, w, h int)) {
+	if e.spans != nil {
+		for x, dark := range e.rows[0] {
+			if !dark {
+				continue
+			}
+			top := l.rowH * int(e.spans[x].top) / 12
+			bottom := l.rowH * int(e.spans[x].bottom) / 12
+			fn(l.quietX+x*l.modW, l.quietY+top, l.modW, bottom-top)
+		}
+
+		return
+	}
+
+	for y, row := range e.rows {
+		runs(row, func(start, n int) {
+			fn(l.quietX+start*l.modW, l.quietY+y*l.rowH, n*l.modW, l.rowH)
+		})
+	}
+}
+
 func (g Generator) renderSVG(e *Encoded, prolog bool) (string, error) {
 	l, err := g.layout(e, true)
 	if err != nil {
@@ -117,13 +141,9 @@ func (g Generator) renderSVG(e *Encoded, prolog bool) (string, error) {
 	}
 
 	fmt.Fprintf(&b, `<path%s d="`, fill(fg))
-	for y, row := range e.rows {
-		top := l.quietY + y*l.rowH
-		runs(row, func(start, n int) {
-			x, w := l.quietX+start*l.modW, n*l.modW
-			fmt.Fprintf(&b, "M%d,%dh%dv%dh-%dz", x, top, w, l.rowH, w)
-		})
-	}
+	e.rects(l, func(x, y, w, h int) {
+		fmt.Fprintf(&b, "M%d,%dh%dv%dh-%dz", x, y, w, h, w)
+	})
 	b.WriteString(`"/>`)
 
 	if l.extra > 0 {
@@ -164,19 +184,14 @@ func (g Generator) renderImage(e *Encoded) (image.Image, error) {
 	}
 	img := image.NewPaletted(image.Rect(0, 0, l.width, l.height), palette) // index 0: background
 
-	line := make([]uint8, l.width)
-	for y, row := range e.rows {
-		clear(line)
-		runs(row, func(start, n int) {
-			for x := l.quietX + start*l.modW; x < l.quietX+(start+n)*l.modW; x++ {
-				line[x] = 1
+	e.rects(l, func(x, y, w, h int) {
+		for py := y; py < y+h; py++ {
+			dark := img.Pix[py*img.Stride+x : py*img.Stride+x+w]
+			for i := range dark {
+				dark[i] = 1
 			}
-		})
-
-		for py := l.quietY + y*l.rowH; py < l.quietY+(y+1)*l.rowH; py++ {
-			copy(img.Pix[py*img.Stride:], line)
 		}
-	}
+	})
 
 	return img, nil
 }
@@ -210,13 +225,10 @@ func (g Generator) renderHTML(e *Encoded) (string, error) {
 	}
 	b.WriteString(`">`)
 
-	for y, row := range e.rows {
-		top := l.quietY + y*l.rowH
-		runs(row, func(start, n int) {
-			fmt.Fprintf(&b, `<div style="background-color:%s;width:%dpx;height:%dpx;position:absolute;left:%dpx;top:%dpx"></div>`,
-				fg.css(), n*l.modW, l.rowH, l.quietX+start*l.modW, top)
-		})
-	}
+	e.rects(l, func(x, y, w, h int) {
+		fmt.Fprintf(&b, `<div style="background-color:%s;width:%dpx;height:%dpx;position:absolute;left:%dpx;top:%dpx"></div>`,
+			fg.css(), w, h, x, y)
+	})
 	b.WriteString("</div>")
 
 	return b.String(), nil

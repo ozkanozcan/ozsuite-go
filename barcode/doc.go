@@ -1,12 +1,14 @@
-// Package barcode generates 1D and 2D barcodes as PNG, SVG and HTML, with
-// typed validation errors and an API modelled on the PHP package
-// milon/barcode (DNS1D and DNS2D).
+// Package barcode generates 1D, postal and 2D barcodes as PNG, SVG and HTML,
+// with typed validation errors and an API modelled on the PHP package
+// milon/barcode (DNS1D and DNS2D). Every type of that package is supported.
 //
-// The bar and module patterns come from github.com/boombuler/barcode. This
-// package adds the milon-style type names (C128, EAN13, I25, QRCODE, ...),
-// strict input validation with typed errors, check digit handling, colors,
-// sizing, and the SVG, PNG, HTML and data URI renderers, all with the standard
-// library.
+// The bar and module patterns of the common types come from
+// github.com/boombuler/barcode. This package adds the milon-style type names
+// (C128, EAN13, I25, QRCODE, ...), the types the library lacks (EAN-2, EAN-5,
+// UPC-E, MSI, Code 11, Pharmacode, GS1-128, POSTNET, PLANET, Royal Mail, KIX
+// and Intelligent Mail), strict input validation with typed errors, check
+// digit handling, colors, sizing, and the SVG, PNG, HTML and data URI
+// renderers, all with the standard library.
 //
 // A [Generator] is an immutable value: every option method returns a modified
 // copy, so a configured generator can be shared between goroutines.

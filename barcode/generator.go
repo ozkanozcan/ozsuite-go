@@ -185,14 +185,25 @@ func (g Generator) PNG(data string) ([]byte, error) {
 	return g.renderPNG(e)
 }
 
-// PNGDataURI returns the PNG as a data:image/png;base64 URI.
-func (g Generator) PNGDataURI(data string) (string, error) {
+// PNGBase64 returns the PNG as base64 text without the data: prefix, exactly
+// what milon's getBarcodePNG() returns.
+func (g Generator) PNGBase64(data string) (string, error) {
 	b, err := g.PNG(data)
 	if err != nil {
 		return "", err
 	}
 
-	return "data:image/png;base64," + base64.StdEncoding.EncodeToString(b), nil
+	return base64.StdEncoding.EncodeToString(b), nil
+}
+
+// PNGDataURI returns the PNG as a data:image/png;base64 URI.
+func (g Generator) PNGDataURI(data string) (string, error) {
+	b, err := g.PNGBase64(data)
+	if err != nil {
+		return "", err
+	}
+
+	return "data:image/png;base64," + b, nil
 }
 
 // Image renders the barcode as an image, without text. It is what PNG

@@ -31,6 +31,20 @@ func samples() map[barcode.Type]string {
 		barcode.Standard2of5:         "123456",
 		barcode.Standard2of5Checksum: "123456",
 		barcode.Codabar:              "40156",
+		barcode.EAN2:                 "05",
+		barcode.EAN5:                 "52495",
+		barcode.UPCE:                 "0425261",
+		barcode.MSI:                  "1234567",
+		barcode.MSIChecksum:          "1234567",
+		barcode.Code11:               "123-45",
+		barcode.Pharmacode:           "1234",
+		barcode.Pharmacode2Track:     "12345",
+		barcode.GS1128:               "(01)09501101530003(17)140704(10)AB-123",
+		barcode.Postnet:              "55555",
+		barcode.Planet:               "12345678901",
+		barcode.RMS4CC:               "BX11LT1A",
+		barcode.KIX:                  "1231FZ13XHS",
+		barcode.IMB:                  "01234567094987654321-01234567891",
 		barcode.QR:                   "https://example.com/ürün?id=1",
 		barcode.DataMatrix:           "DataMatrix 42",
 		barcode.PDF417:               "PDF417 sample text",
@@ -99,4 +113,14 @@ func parseSVG(t *testing.T, s string) svgDoc {
 	}
 
 	return doc
+}
+
+// barHeights reports the types that draw bars of different heights.
+func barHeights(t barcode.Type) bool {
+	switch t {
+	case barcode.Postnet, barcode.Planet, barcode.RMS4CC, barcode.KIX, barcode.IMB, barcode.Pharmacode2Track:
+		return true
+	}
+
+	return false
 }

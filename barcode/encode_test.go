@@ -21,7 +21,7 @@ func TestEncodeEveryType(t *testing.T) {
 			if e.Text() != "" || e.Height() < 8 {
 				t.Errorf("%s: text %q, %d rows", typ, e.Text(), e.Height())
 			}
-		} else if e.Height() != 1 || e.Text() == "" {
+		} else if e.Height() != 1 || e.Text() == "" && typ != barcode.IMB {
 			t.Errorf("%s: 1D code needs one row and a text, got %d rows, %q", typ, e.Height(), e.Text())
 		}
 		if e.Dark(-1, 0) || e.Dark(0, -1) || e.Dark(e.Width(), 0) || e.Dark(0, e.Height()) {
@@ -284,7 +284,7 @@ func TestLibraryErrorIsWrapped(t *testing.T) {
 }
 
 func TestUnsupportedType(t *testing.T) {
-	for _, g := range []barcode.Generator{barcode.New("UPCE"), barcode.New(""), {}} {
+	for _, g := range []barcode.Generator{barcode.New("NOPE"), barcode.New(""), {}} {
 		if _, err := g.Encode("12345670"); !errors.Is(err, barcode.ErrUnsupportedType) {
 			t.Errorf("Encode with type %q: %v, want ErrUnsupportedType", g.BarcodeType(), err)
 		}

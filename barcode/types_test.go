@@ -20,6 +20,13 @@ func TestParseType(t *testing.T) {
 		"CODABAR": barcode.Codabar, "nw7": barcode.Codabar,
 		"QRCODE": barcode.QR, "qr": barcode.QR, "DATAMATRIX": barcode.DataMatrix, "dm": barcode.DataMatrix,
 		"PDF417": barcode.PDF417, "aztec": barcode.Aztec,
+		"EAN2": barcode.EAN2, "ean-5": barcode.EAN5, "UPCE": barcode.UPCE, "upc_e": barcode.UPCE,
+		"MSI": barcode.MSI, "MSI+": barcode.MSIChecksum, "msi_checksum": barcode.MSIChecksum,
+		"CODE11": barcode.Code11, "c11": barcode.Code11,
+		"PHARMA": barcode.Pharmacode, "pharmacode": barcode.Pharmacode,
+		"PHARMA2T": barcode.Pharmacode2Track, "pharmacode-2-track": barcode.Pharmacode2Track,
+		"GS1-128": barcode.GS1128, "gs1128": barcode.GS1128, "ean128": barcode.GS1128, "ucc128": barcode.GS1128,
+		"POSTNET": barcode.Postnet, "PLANET": barcode.Planet, "RMS4CC": barcode.RMS4CC, "KIX": barcode.KIX, "IMB": barcode.IMB,
 	}
 	for in, want := range tests {
 		got, err := barcode.ParseType(in)
@@ -30,7 +37,7 @@ func TestParseType(t *testing.T) {
 }
 
 func TestParseTypeUnsupported(t *testing.T) {
-	for _, in := range []string{"EAN2", "ean5", "UPCE", "MSI", "MSI+", "POSTNET", "PLANET", "RMS4CC", "KIX", "IMB", "CODE11", "PHARMA", "PHARMA2T", "nonsense", ""} {
+	for _, in := range []string{"nonsense", "", "ean9", "code 49"} {
 		got, err := barcode.ParseType(in)
 		if !errors.Is(err, barcode.ErrUnsupportedType) || got != "" {
 			t.Errorf("ParseType(%q) = %q, %v; want ErrUnsupportedType", in, got, err)
@@ -40,8 +47,8 @@ func TestParseTypeUnsupported(t *testing.T) {
 
 func TestTypes(t *testing.T) {
 	all := barcode.Types()
-	if len(all) != 22 {
-		t.Fatalf("Types() has %d entries, want 22", len(all))
+	if len(all) != 36 {
+		t.Fatalf("Types() has %d entries, want 36", len(all))
 	}
 
 	seen := map[barcode.Type]bool{}

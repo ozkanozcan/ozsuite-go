@@ -29,8 +29,7 @@ const (
 	// ErrChecksum is also matched when a check digit in the data does not
 	// match the one computed from the other digits.
 	ErrChecksum sentinel = "barcode: check digit mismatch"
-	// ErrUnsupportedType means the barcode type is not known or not
-	// implemented. The README lists the milon/barcode types that are not.
+	// ErrUnsupportedType means the barcode type is not known.
 	ErrUnsupportedType sentinel = "barcode: unsupported barcode type"
 	// ErrInvalidColor means a color string is not #rgb, #rrggbb or #rrggbbaa.
 	ErrInvalidColor sentinel = "barcode: invalid color"
@@ -103,6 +102,10 @@ func checksumError(t Type, expected, actual byte) *DataError {
 		Reason:   fmt.Sprintf("check digit is %d, expected %d", actual, expected),
 		kind:     ErrChecksum,
 	}
+}
+
+func dataError(t Type, reason string) *DataError {
+	return &DataError{Type: t, Position: -1, Reason: reason}
 }
 
 func libraryError(t Type, err error) *DataError {

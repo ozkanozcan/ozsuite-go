@@ -156,6 +156,9 @@ func TestPNGMatchesModules(t *testing.T) {
 	fg, bg := color.NRGBA{17, 24, 39, 255}, color.NRGBA{250, 250, 250, 255}
 
 	for typ, data := range samples() {
+		if barHeights(typ) {
+			continue // covered by TestBarHeightsInPNG
+		}
 		g := barcode.New(typ).
 			ModuleWidth(3).
 			Height(20).

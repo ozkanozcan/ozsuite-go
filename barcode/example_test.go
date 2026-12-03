@@ -46,7 +46,7 @@ func ExampleValidate() {
 
 func ExampleParseType() {
 	t, _ := barcode.ParseType("ean-13")
-	_, err := barcode.ParseType("POSTNET")
+	_, err := barcode.ParseType("code49")
 
 	fmt.Println(t, errors.Is(err, barcode.ErrUnsupportedType))
 	// Output: EAN13 true

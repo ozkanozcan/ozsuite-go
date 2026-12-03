@@ -54,6 +54,48 @@ const (
 	// Codabar is Codabar (CODABAR): 0-9 - $ : / . + between a start and a stop
 	// character A to D; A is used for both when they are missing.
 	Codabar Type = "CODABAR"
+	// EAN2 is the two digit EAN/UPC supplement (EAN2), printed next to an
+	// EAN-13 or UPC-A on magazines and books.
+	EAN2 Type = "EAN2"
+	// EAN5 is the five digit EAN/UPC supplement (EAN5), such as the price
+	// of a book.
+	EAN5 Type = "EAN5"
+	// UPCE is UPC-E, the short form of UPC-A (UPCE): 6, 7 or 8 digits, or the
+	// 11 or 12 digits of a UPC-A that can be shortened.
+	UPCE Type = "UPCE"
+	// MSI is MSI Plessey without a check digit (MSI): digits.
+	MSI Type = "MSI"
+	// MSIChecksum is MSI Plessey with a modulo 11 check digit appended (MSI+).
+	MSIChecksum Type = "MSI+"
+	// Code11 is Code 11 (CODE11): digits and "-", with its check characters.
+	Code11 Type = "CODE11"
+	// Pharmacode is the one-track Pharmacode of the pharmaceutical industry
+	// (PHARMA): an integer from 3 to 131070.
+	Pharmacode Type = "PHARMA"
+	// Pharmacode2Track is the two-track Pharmacode (PHARMA2T): an integer from 4
+	// to 64570080, drawn with bars of different heights.
+	Pharmacode2Track Type = "PHARMA2T"
+	// GS1128 is GS1-128 (GS1-128): Code 128 with FNC1 carrying GS1 Application
+	// Identifiers, written like (01)09501101530003(17)140704.
+	GS1128 Type = "GS1-128"
+)
+
+// Postal types. They are drawn with bars of different heights.
+const (
+	// Postnet is the USPS POSTNET code (POSTNET): digits, a check digit is
+	// added.
+	Postnet Type = "POSTNET"
+	// Planet is the USPS PLANET code (PLANET): digits, a check digit is added.
+	Planet Type = "PLANET"
+	// RMS4CC is the Royal Mail 4-State Customer Code (RMS4CC): 0-9 A-Z, a check
+	// character is added.
+	RMS4CC Type = "RMS4CC"
+	// KIX is the Dutch KIX code (KIX): the Royal Mail four-state alphabet
+	// without start, stop and check character.
+	KIX Type = "KIX"
+	// IMB is the USPS Intelligent Mail barcode (IMB): a 20 digit tracking code
+	// and an optional 5, 9 or 11 digit routing code after a "-".
+	IMB Type = "IMB"
 )
 
 // 2D barcode types.
@@ -78,6 +120,8 @@ func Types() []Type {
 		EAN13, EAN8, UPCA,
 		ITF, ITFChecksum, Standard2of5, Standard2of5Checksum,
 		Codabar,
+		EAN2, EAN5, UPCE, MSI, MSIChecksum, Code11, Pharmacode, Pharmacode2Track, GS1128,
+		Postnet, Planet, RMS4CC, KIX, IMB,
 		QR, DataMatrix, PDF417, Aztec,
 	}
 }
@@ -108,8 +152,7 @@ func (t Type) Is2D() bool {
 
 // ParseType reads a type name. Case, spaces, "-" and "_" are ignored, and the
 // descriptive aliases "code128", "ean-13", "upc-a", "itf", "qr", "dm" and
-// others parse too. Unknown names, and the milon/barcode types this package
-// does not implement, wrap [ErrUnsupportedType].
+// others parse too. Unknown names wrap [ErrUnsupportedType].
 func ParseType(s string) (Type, error) {
 	normal := strings.Map(func(r rune) rune {
 		if r == '-' || r == '_' || r == ' ' {
@@ -164,9 +207,34 @@ func ParseType(s string) (Type, error) {
 		return PDF417, nil
 	case "aztec":
 		return Aztec, nil
-	case "ean2", "ean5", "upce", "msi", "msi+", "postnet", "planet", "rms4cc", "kix", "imb",
-		"code11", "c11", "pharma", "pharma2t":
-		return "", fmt.Errorf("%w: %q is a milon/barcode type this package does not implement", ErrUnsupportedType, s)
+	case "ean2":
+		return EAN2, nil
+	case "ean5":
+		return EAN5, nil
+	case "upce":
+		return UPCE, nil
+	case "msi":
+		return MSI, nil
+	case "msi+", "msichecksum":
+		return MSIChecksum, nil
+	case "code11", "c11":
+		return Code11, nil
+	case "pharma", "pharmacode":
+		return Pharmacode, nil
+	case "pharma2t", "pharmacode2t", "pharmacode2track":
+		return Pharmacode2Track, nil
+	case "gs1128", "ean128", "ucc128":
+		return GS1128, nil
+	case "postnet":
+		return Postnet, nil
+	case "planet":
+		return Planet, nil
+	case "rms4cc":
+		return RMS4CC, nil
+	case "kix":
+		return KIX, nil
+	case "imb":
+		return IMB, nil
 	}
 
 	return "", fmt.Errorf("%w: unknown barcode type %q", ErrUnsupportedType, s)

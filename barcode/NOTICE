@@ -1,0 +1,13 @@
+barcode is a Go counterpart of the PHP package milon/barcode by Nuruzzaman Milon. This module
+contains no code from that package. Its type names (C128, EAN13, QRCODE, ...) and method names
+follow it so that PHP users feel at home. milon/barcode is licensed under LGPL-3.0 and is credited
+here as the inspiration and the feature reference.
+
+Barcode symbologies are implemented from the public specifications (ISO/IEC 15417, 15420, 15438,
+16022, 18004, USPS-B-3200, the Royal Mail 4-State Customer Code specification and the GS1 General
+Specifications). The Intelligent Mail barcode is checked against the worked example of USPS-B-3200.
+
+Third-party Go modules used at run time:
+- github.com/boombuler/barcode (MIT) - bar and module patterns of Code 128, Code 39, Code 93, EAN-13,
+  EAN-8, 2 of 5, Codabar, QR Code, Data Matrix, PDF417 and Aztec. GS1-128 is drawn through its
+  Code 128 encoder with FNC1.

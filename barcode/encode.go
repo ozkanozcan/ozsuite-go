@@ -26,7 +26,24 @@ type Encoded struct {
 	cols   int
 	rows   [][]bool
 	aspect int // height of one row in modules, for stacked codes
+	spans  []span
 }
+
+// span is the vertical extent of one bar in twelfths of the bar height,
+// counted from the top. Encoded values with spans draw each bar at its own
+// height (the postal codes); without them every bar is full height.
+type span struct{ top, bottom uint8 }
+
+// Bar heights of the four-state and two-track codes.
+var (
+	spanFull      = span{0, 12}
+	spanAscender  = span{0, 8}
+	spanDescender = span{4, 12}
+	spanTracker   = span{4, 8}
+	spanShort     = span{7, 12}
+	spanUpper     = span{0, 6}
+	spanLower     = span{6, 12}
+)
 
 // Type returns the barcode type.
 func (e *Encoded) Type() Type { return e.typ }
@@ -81,6 +98,26 @@ func (g Generator) Encode(data string) (*Encoded, error) {
 		return encodeStandard2of5(t, data)
 	case Codabar:
 		return encodeCodabar(data)
+	case EAN2, EAN5:
+		return encodeSupplement(t, data)
+	case UPCE:
+		return encodeUPCE(data)
+	case MSI, MSIChecksum:
+		return encodeMSI(t, data)
+	case Code11:
+		return encodeCode11(data)
+	case Pharmacode:
+		return encodePharmacode(data)
+	case GS1128:
+		return encodeGS1128(data)
+	case Postnet, Planet:
+		return encodePostal(t, data)
+	case RMS4CC, KIX:
+		return encodeRoyalMail(t, data)
+	case IMB:
+		return encodeIMB(data)
+	case Pharmacode2Track:
+		return encodePharmacode2Track(data)
 	case QR:
 		return g.encodeQR(data)
 	case DataMatrix:
@@ -114,6 +151,31 @@ func oneD(t Type, bc lib.Barcode, text string) *Encoded {
 	}
 
 	return &Encoded{typ: t, text: text, cols: width, rows: [][]bool{row}, aspect: 1}
+}
+
+// linear builds a 1D code from its modules, true for a bar.
+func linear(t Type, modules []bool, text string) *Encoded {
+	return &Encoded{typ: t, text: text, cols: len(modules), rows: [][]bool{modules}, aspect: 1}
+}
+
+// fourState builds a code of bars of different heights: one bar per module,
+// one empty module between neighbours.
+func fourState(t Type, bars []span, text string) *Encoded {
+	modules := make([]bool, 0, 2*len(bars))
+	spans := make([]span, 0, 2*len(bars))
+	for i, bar := range bars {
+		if i > 0 {
+			modules = append(modules, false)
+			spans = append(spans, spanFull)
+		}
+		modules = append(modules, true)
+		spans = append(spans, bar)
+	}
+
+	e := linear(t, modules, text)
+	e.spans = spans
+
+	return e
 }
 
 // encode2D reads the module matrix of a 2D library barcode. step is the number
