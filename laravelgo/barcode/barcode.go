@@ -12,7 +12,7 @@
 //
 // then reach the generator from any context with [From], return an image from
 // a handler with [SVGResponse] or [PNGResponse], or call the template
-// functions barcode, barcodeURI, barcodePNG and barcodeHTML in a view.
+// functions barcode, barcodeURI, barcodePNG, barcodeBase64 and barcodeHTML in a view.
 package barcode
 
 import (
@@ -84,6 +84,34 @@ const (
 	Standard2of5Checksum = core.Standard2of5Checksum
 	// Codabar is Codabar (CODABAR).
 	Codabar = core.Codabar
+	// EAN2 is the two digit EAN/UPC supplement (EAN2).
+	EAN2 = core.EAN2
+	// EAN5 is the five digit EAN/UPC supplement (EAN5).
+	EAN5 = core.EAN5
+	// UPCE is UPC-E (UPCE).
+	UPCE = core.UPCE
+	// MSI is MSI Plessey (MSI).
+	MSI = core.MSI
+	// MSIChecksum is MSI Plessey with a modulo 11 check digit (MSI+).
+	MSIChecksum = core.MSIChecksum
+	// Code11 is Code 11 (CODE11).
+	Code11 = core.Code11
+	// Pharmacode is the one-track Pharmacode (PHARMA).
+	Pharmacode = core.Pharmacode
+	// Pharmacode2Track is the two-track Pharmacode (PHARMA2T).
+	Pharmacode2Track = core.Pharmacode2Track
+	// GS1128 is GS1-128, Code 128 with GS1 Application Identifiers (GS1-128).
+	GS1128 = core.GS1128
+	// Postnet is the USPS POSTNET code (POSTNET).
+	Postnet = core.Postnet
+	// Planet is the USPS PLANET code (PLANET).
+	Planet = core.Planet
+	// RMS4CC is the Royal Mail 4-State Customer Code (RMS4CC).
+	RMS4CC = core.RMS4CC
+	// KIX is the Dutch KIX code (KIX).
+	KIX = core.KIX
+	// IMB is the USPS Intelligent Mail barcode (IMB).
+	IMB = core.IMB
 	// QR is a QR Code (QRCODE).
 	QR = core.QR
 	// DataMatrix is a Data Matrix code (DATAMATRIX).
@@ -238,7 +266,7 @@ func New(configure ...func(*Config)) *Package {
 
 // Register reads the BARCODE_* settings, applies the configure functions,
 // builds the service and registers it together with the template functions
-// barcode, barcodeURI, barcodePNG and barcodeHTML. It returns an error that
+// barcode, barcodeURI, barcodePNG, barcodeBase64 and barcodeHTML. It returns an error that
 // wraps [ErrInvalidConfig], which stops the application from starting, when a
 // setting is invalid. It is safe to call more than once.
 func (p *Package) Register(app *laravel.Registrar) error {

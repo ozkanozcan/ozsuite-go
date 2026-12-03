@@ -107,7 +107,7 @@ func TestRegisterRejectsBadSettings(t *testing.T) {
 		vars map[string]string
 		want string
 	}{
-		"type":       {map[string]string{"BARCODE_TYPE": "POSTNET"}, "BARCODE_TYPE"},
+		"type":       {map[string]string{"BARCODE_TYPE": "CODE49"}, "BARCODE_TYPE"},
 		"unknown":    {map[string]string{"BARCODE_TYPE": "nope"}, "BARCODE_TYPE"},
 		"width":      {map[string]string{"BARCODE_WIDTH": "wide"}, "BARCODE_WIDTH"},
 		"height":     {map[string]string{"BARCODE_HEIGHT": "1.5"}, "BARCODE_HEIGHT"},
@@ -156,7 +156,7 @@ func TestConfigureFunctionsOverrideTheEnvironment(t *testing.T) {
 
 func TestRegisterFailsForABadConfiguredType(t *testing.T) {
 	for _, change := range []func(*barcode.Config){
-		func(c *barcode.Config) { c.Type = "UPCE" },
+		func(c *barcode.Config) { c.Type = "NOPE" },
 		func(c *barcode.Config) { c.ErrorCorrection = "Z" },
 	} {
 		_, err := laravel.New(laravel.Options{
@@ -196,7 +196,7 @@ func routes(r *routing.Router, _ *config.Config) {
 		return barcode.PNGResponse(barcode.From(r).For(barcode.QR), r.PathValue("code"))
 	})
 	r.Get("/broken.svg", func(r *web.Request) *web.Response {
-		return barcode.SVGResponse(barcode.From(r).For("UPCE"), "1")
+		return barcode.SVGResponse(barcode.From(r).For("NOPE"), "1")
 	})
 	r.Get("/huge.png", func(r *web.Request) *web.Response {
 		return barcode.PNGResponse(barcode.From(r).For(barcode.QR).ModuleWidth(5000), "1")
@@ -249,6 +249,8 @@ func TestTemplateFunctions(t *testing.T) {
 		"uri.html":     {Data: []byte(`<img src="{{barcodeURI .EAN "type" "EAN13" "width" 1}}" alt="EAN">`)},
 		"png.html":     {Data: []byte(`<img src="{{barcodePNG .Link "type" "qr" "level" "H" "width" 2 "margin" 1}}">`)},
 		"html.html":    {Data: []byte(`{{barcodeHTML .SKU "type" "C128" "width" 2}}`)},
+		"base64.html":  {Data: []byte(`<img src="data:image/png;base64,{{barcodeBase64 .Zip "type" "POSTNET" "height" 30}}">`)},
+		"gs1.html":     {Data: []byte(`{{barcode .GS1 "type" "GS1-128"}}`)},
 		"default.html": {Data: []byte(`{{barcode "A1"}}`)},
 		"number.html":  {Data: []byte(`{{barcode .Number "type" "EAN13"}}`)},
 		"bad.html":     {Data: []byte(`{{barcode .SKU "type" "EAN13"}}`)},
@@ -265,6 +267,7 @@ func TestTemplateFunctions(t *testing.T) {
 			r.Get("/view/{name}", func(r *web.Request) *web.Response {
 				return web.View(r.PathValue("name"), map[string]any{
 					"SKU": "SKU-42", "EAN": "400638133393", "Link": "https://example.com", "Number": 400638133393,
+					"Zip": "55555", "GS1": "(01)09501101530003(17)140704(10)AB-123",
 				})
 			})
 		}}
@@ -294,6 +297,18 @@ func TestTemplateFunctions(t *testing.T) {
 	pngBytes, _ := base64.StdEncoding.DecodeString(raw)
 	if img, err := png.Decode(bytes.NewReader(pngBytes)); err != nil || img.Bounds().Dx() == 0 {
 		t.Errorf("the URI must carry a PNG: %v", err)
+	}
+
+	// barcodeBase64 is the raw base64 of a PNG, without a data: prefix.
+	body = client.Get("/view/base64").AssertOK().Body
+	if raw, err := base64.StdEncoding.DecodeString(html.UnescapeString(between(body, "base64,", `"`))); err != nil {
+		t.Errorf("barcodeBase64 output is not base64: %v", err)
+	} else if img, err := png.Decode(bytes.NewReader(raw)); err != nil || img.Bounds().Dy() != 30 {
+		t.Errorf("barcodeBase64 must carry the PNG: %v", err)
+	}
+
+	if body = client.Get("/view/gs1").AssertOK().Body; !strings.Contains(body, ">(01)09501101530003(17)140704(10)AB-123</text>") {
+		t.Errorf("GS1-128 text: %.200s", body)
 	}
 
 	body = client.Get("/view/html").AssertOK().Body
@@ -371,7 +386,7 @@ func TestValidRule(t *testing.T) {
 
 func TestValidRuleWithABadType(t *testing.T) {
 	p := product{EAN: "1"}
-	_, err := validation.Validate(context.Background(), &p, rule.Field(&p.EAN, barcode.Valid{Type: "UPCE"}))
+	_, err := validation.Validate(context.Background(), &p, rule.Field(&p.EAN, barcode.Valid{Type: "NOPE"}))
 	if !errors.Is(err, barcode.ErrUnsupportedType) {
 		t.Errorf("error = %v, want ErrUnsupportedType", err)
 	}
@@ -393,8 +408,8 @@ func TestReexports(t *testing.T) {
 	if typ, err := barcode.ParseType("upc-a"); err != nil || typ != barcode.UPCA {
 		t.Errorf("ParseType = %q, %v", typ, err)
 	}
-	if _, err := barcode.ParseType("POSTNET"); !errors.Is(err, barcode.ErrUnsupportedType) {
-		t.Errorf("ParseType(POSTNET) = %v", err)
+	if _, err := barcode.ParseType("CODE49"); !errors.Is(err, barcode.ErrUnsupportedType) {
+		t.Errorf("ParseType(CODE49) = %v", err)
 	}
 	if c, err := barcode.ParseColor("#fff"); err != nil || c != barcode.RGB(255, 255, 255) {
 		t.Errorf("ParseColor = %v, %v", c, err)
@@ -405,7 +420,7 @@ func TestReexports(t *testing.T) {
 	if l, err := barcode.ParseECLevel("q"); err != nil || l != barcode.LevelQ {
 		t.Errorf("ParseECLevel = %q, %v", l, err)
 	}
-	if len(barcode.Types()) != 22 {
+	if len(barcode.Types()) != 36 {
 		t.Errorf("Types = %d", len(barcode.Types()))
 	}
 
@@ -425,5 +440,40 @@ func TestReexports(t *testing.T) {
 	}
 	if _, err := barcode.NewGenerator(barcode.QR).ErrorCorrection("Z").SVG("x"); !errors.Is(err, barcode.ErrInvalidOption) {
 		t.Errorf("SVG = %v", err)
+	}
+}
+
+func TestEveryTypeWorksThroughTheAdapter(t *testing.T) {
+	samples := map[barcode.Type]string{
+		barcode.EAN2: "05", barcode.EAN5: "52495", barcode.UPCE: "0425261", barcode.MSI: "1234567",
+		barcode.MSIChecksum: "1234567", barcode.Code11: "123-45", barcode.Pharmacode: "1234",
+		barcode.Pharmacode2Track: "12345", barcode.GS1128: "(10)ABC(21)123456", barcode.Postnet: "55555",
+		barcode.Planet: "12345678901", barcode.RMS4CC: "BX11LT1A", barcode.KIX: "1231FZ13XHS",
+		barcode.IMB: "01234567094987654321-01234567891",
+	}
+
+	for typ, data := range samples {
+		client := app(t, map[string]string{"BARCODE_TYPE": string(typ)}, nil)
+		g := barcode.From(client.Context()).Generator()
+		if g.BarcodeType() != typ {
+			t.Errorf("BARCODE_TYPE=%s gives %q", typ, g.BarcodeType())
+		}
+		if _, err := g.SVG(data); err != nil {
+			t.Errorf("%s: %v", typ, err)
+		}
+		if err := barcode.Validate(typ, data); err != nil {
+			t.Errorf("Validate %s: %v", typ, err)
+		}
+	}
+
+	p := product{EAN: "12345"}
+	errs, err := validation.Validate(context.Background(), &p, rule.Field(&p.EAN, barcode.Valid{Type: barcode.Postnet}))
+	if err != nil || len(errs.Messages("ean")) != 0 {
+		t.Errorf("a valid POSTNET value must pass: %v %v", err, errs)
+	}
+	p = product{EAN: "12a45"}
+	errs, err = validation.Validate(context.Background(), &p, rule.Field(&p.EAN, barcode.Valid{Type: barcode.Postnet}))
+	if err != nil || len(errs.Messages("ean")) != 1 {
+		t.Errorf("an invalid POSTNET value must fail: %v %v", err, errs)
 	}
 }

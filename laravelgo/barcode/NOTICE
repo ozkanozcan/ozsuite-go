@@ -1,0 +1,6 @@
+laravelgo/barcode is the Laravel Go adapter of the barcode core module and a counterpart of the PHP
+package milon/barcode by Nuruzzaman Milon. It contains no code from that package, which is licensed
+under LGPL-3.0 and is credited here as the inspiration and the feature reference.
+
+Third-party Go modules: github.com/boombuler/barcode (MIT, through the core module) and Laravel Go
+(go.laravel.com).

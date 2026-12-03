@@ -1,7 +1,8 @@
 # laravelgo/barcode
 
-Barcodes and QR codes for [Laravel Go](https://laravel.com/go): Code 128, Code 39, Code 93, EAN-13, EAN-8, UPC-A,
-Interleaved and Standard 2 of 5, Codabar, QR Code, Data Matrix, PDF417 and Aztec as SVG, PNG and HTML. A thin adapter
+Barcodes and QR codes for [Laravel Go](https://laravel.com/go): Code 128, GS1-128, Code 39, Code 93, EAN-13, EAN-8,
+EAN-2, EAN-5, UPC-A, UPC-E, Interleaved and Standard 2 of 5, MSI, Codabar, Code 11, Pharmacode, POSTNET, PLANET, Royal
+Mail, KIX, Intelligent Mail, QR Code, Data Matrix, PDF417 and Aztec as SVG, PNG and HTML, every type of milon/barcode. A thin adapter
 over the framework-independent [barcode](../../barcode) core module. Part of OzSuite for Go.
 
 It is the Laravel Go counterpart of the PHP package [`milon/barcode`](https://github.com/milon/barcode) (`DNS1D` and
@@ -9,8 +10,9 @@ It is the Laravel Go counterpart of the PHP package [`milon/barcode`](https://gi
 validation rule. This is a community package, not an official Laravel package. Laravel Go is pre-1.0, so its API may
 change; all framework code lives in this module and the core does not depend on it.
 
-The barcode patterns come from [boombuler/barcode](https://github.com/boombuler/barcode) (MIT). This package adds the
-PHP-package-like API and the Laravel Go integration.
+The barcode patterns come from [boombuler/barcode](https://github.com/boombuler/barcode) (MIT) and from tables written
+from the public specifications (in the core module). This package adds the PHP-package-like API and the Laravel Go
+integration.
 
 ## Install
 
@@ -87,7 +89,7 @@ uri, err := barcode.From(ctx).For(barcode.EAN8).PNGDataURI("9638507")
 
 ## Use in views
 
-The package adds four template functions to every view. They start from the configured defaults, take the data and then
+The package adds five template functions to every view. They start from the configured defaults, take the data and then
 name and value pairs (Go templates have no named arguments):
 
 ```html
@@ -96,6 +98,8 @@ name and value pairs (Go templates have no named arguments):
 <img src="{{barcodeURI .Product.EAN "type" "EAN13" "text" false}}" alt="EAN">
 <img src="{{barcodePNG .Order.URL "type" "QRCODE" "level" "H" "width" 5}}" alt="QR">
 {{barcodeHTML .Product.SKU "type" "C128"}}
+{{barcode .Shipment.Label "type" "GS1-128"}}
+<img src="data:image/png;base64,{{barcodeBase64 .Shipment.Zip "type" "POSTNET"}}" alt="ZIP">
 ```
 
 | Function | Output |
@@ -103,6 +107,7 @@ name and value pairs (Go templates have no named arguments):
 | `barcode` | the `<svg>` element, inlined |
 | `barcodeURI` | SVG `data:` URI for `<img src>` |
 | `barcodePNG` | PNG `data:` URI for `<img src>` |
+| `barcodeBase64` | raw base64 PNG without a prefix, like milon's `getBarcodePNG()` |
 | `barcodeHTML` | `<div>` bars, like milon's `getBarcodeHTML()` |
 
 Options: `type`, `width`, `height`, `margin`, `color`, `background`, `text`, `level` (QR), `security` (PDF417). Numbers
@@ -140,19 +145,21 @@ if errors.Is(err, barcode.ErrChecksum) { /* ... */ }
 ## Coverage
 
 Compared with the PHP package `milon/barcode` (the full table is in the [core README](../../barcode/README.md#coverage)).
+Every type of the package is supported (34 of 34); estimated coverage of the package, including its Laravel integration,
+is 85 percent.
 
 | milon/barcode | Status |
 | --- | --- |
-| `DNS1D`: Code 39 (4 variants), Code 93, Code 128 (A, B, C, auto) | Supported. Forced Code 128 sets only validate the data. |
-| `DNS1D`: EAN-8, EAN-13, UPC-A, Standard and Interleaved 2 of 5 (with and without check digit), Codabar | Supported. |
-| `DNS1D`: EAN-2, EAN-5, UPC-E, MSI, Code 11, Pharmacode | Not supported. |
-| `DNS1D`: POSTNET, PLANET, RMS4CC, KIX, IMB | Not supported. |
-| `DNS2D`: QR Code, Data Matrix, PDF417 | Supported. Aztec is an extra. |
-| SVG, PNG and HTML output, size and color arguments | Supported. |
-| `getBarcodePNGPath`, `setStorPath` | Not supported: store the PNG bytes with the `storage` package. |
-| Text below the bars in PNG | Not supported. SVG prints it. |
-| Facade and Blade directives | Replaced by `From(ctx)` and the template functions. |
-| Config file | Replaced by the `BARCODE_*` environment variables. |
+| `DNS1D`: Code 39 (4 variants), Code 93, Code 128 (A, B, C, auto) | Done. Forced Code 128 sets only validate the data. |
+| `DNS1D`: EAN-8, EAN-13, EAN-2, EAN-5, UPC-A, UPC-E, Standard and Interleaved 2 of 5, Codabar | Done. |
+| `DNS1D`: MSI, MSI+, Code 11, Pharmacode, two-track Pharmacode, GS1-128 | Done. |
+| `DNS1D`: POSTNET, PLANET, RMS4CC, KIX, IMB | Done, drawn with bars of different heights. |
+| `DNS2D`: QR Code, Data Matrix, PDF417 | Done. Aztec is an extra. |
+| SVG, PNG, base64 PNG and HTML output, size and color arguments | Done. |
+| Facade, Blade directives | Replaced by `From(ctx)` and the template functions (done). |
+| Config file `config/barcode.php` | Replaced by the `BARCODE_*` environment variables (done). |
+| `getBarcodePNGPath`, `setStorPath` | Not done: store the PNG bytes with the `storage` package. |
+| Text below the bars in PNG | Not done. SVG prints it. |
 
 ## Testing
 

@@ -53,6 +53,18 @@ func funcs(defaults Generator) template.FuncMap {
 
 			return template.URL(uri), err
 		},
+		// barcodeBase64 returns the PNG as raw base64 text, as milon's
+		// getBarcodePNG() does.
+		"barcodeBase64": func(data any, opts ...any) (template.HTML, error) {
+			g, text, err := prepare(defaults, data, opts)
+			if err != nil {
+				return "", err
+			}
+			b64, err := g.PNGBase64(text)
+
+			// Base64 has no characters that need escaping.
+			return template.HTML(b64), err
+		},
 		// barcodeHTML renders the bars as <div> elements.
 		"barcodeHTML": func(data any, opts ...any) (template.HTML, error) {
 			g, text, err := prepare(defaults, data, opts)

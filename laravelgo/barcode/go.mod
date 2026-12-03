@@ -3,7 +3,7 @@ module github.com/ozkanozcan/ozsuite-go/laravelgo/barcode
 go 1.27
 
 require (
-	github.com/ozkanozcan/ozsuite-go/barcode v0.1.0
+	github.com/ozkanozcan/ozsuite-go/barcode v0.2.0
 	go.laravel.com v0.1.0
 )
 
