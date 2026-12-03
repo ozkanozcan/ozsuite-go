@@ -1,0 +1,36 @@
+laravelgo/xssprotection is the Laravel Go adapter of the xssprotection module, a Go counterpart of the PHP package protonemedia/laravel-xss-protection by Pascal
+Baljet (Protone Media B.V.). This module contains no code from that package. Its behavior (a middleware
+that cleans request input, terminate or replace malicious input, skip callbacks and keys, an event,
+Blade echo removal) follows it so that PHP users feel at home. The PHP package was in turn inspired by
+GrahamCampbell/Security-Core.
+
+protonemedia/laravel-xss-protection is licensed under the MIT license:
+
+The MIT License (MIT)
+
+Copyright (c) Protone Media B.V. <pascal@protone.media>
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and
+associated documentation files (the "Software"), to deal in the Software without restriction, including
+without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the
+following conditions:
+
+The above copyright notice and this permission notice shall be included in all copies or substantial
+portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT
+LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO
+EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER
+IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE
+USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+The PHP package cleans with voku/anti-xss. This module does not use or contain it; it cleans with the
+purifier module of this repository.
+
+Third-party Go modules used at run time:
+- github.com/ozkanozcan/ozsuite-go/xssprotection (MIT, this repository) - the core.
+- github.com/ozkanozcan/ozsuite-go/purifier (MIT, this repository) - the HTML sanitizing, through the core.
+- go.laravel.com (MIT) - the framework.
+- github.com/microcosm-cc/bluemonday (BSD-3-Clause) - through purifier.
+- golang.org/x/net (BSD-3-Clause) - the HTML tokenizer that compares input and cleaned output.
