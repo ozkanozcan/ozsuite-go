@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>{{.Title}}</title>
+<style>
+:root{color-scheme:light dark;--bg:#fff;--fg:#1f2328;--mute:#656d76;--line:#d0d7de;--panel:#f6f8fa;--link:#0969da;--info:#0969da;--warning:#9a6700;--danger:#cf222e;--active:#ddf4ff}
+@media (prefers-color-scheme:dark){:root{--bg:#151515;--fg:#d0d7de;--mute:#8b949e;--line:#3d444d;--panel:#1d1d1d;--link:#4da3ff;--info:#58a6ff;--warning:#d29922;--danger:#ff7b72;--active:#0a3069}}
+*{box-sizing:border-box}
+body{margin:0;padding:20px;background:var(--bg);color:var(--fg);font:14px/1.45 system-ui,-apple-system,Segoe UI,sans-serif}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}
+h1{font-size:1.4em;margin:0 0 14px}
+.layout{display:flex;gap:20px;align-items:flex-start}
+.side{flex:0 0 260px;max-height:85vh;overflow:auto;border:1px solid var(--line);border-radius:6px;background:var(--panel)}
+.side h2{font-size:.8em;text-transform:uppercase;letter-spacing:.04em;color:var(--mute);margin:0;padding:10px 12px 4px}
+.side a{display:flex;justify-content:space-between;gap:8px;padding:6px 12px;word-break:break-all;font-size:.9em}
+.side a.active{background:var(--active);font-weight:600}
+.side small,.mute{color:var(--mute)}
+.main{flex:1;min-width:0}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
+.bar form{display:inline}
+button,.btn{font:inherit;font-size:.85em;padding:4px 10px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--fg);cursor:pointer}
+button.danger{color:var(--danger)}
+input[type=text],select{font:inherit;padding:4px 8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--fg)}
+.notice,.error,.hint{padding:8px 12px;border-radius:6px;margin-bottom:12px;border:1px solid var(--line)}
+.notice{background:var(--panel)}.error{border-color:var(--danger);color:var(--danger)}.hint{background:var(--panel);color:var(--mute)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.chip{padding:2px 9px;border:1px solid var(--line);border-radius:99px;font-size:.85em}
+.chip.on{background:var(--active);font-weight:600}
+table{width:100%;border-collapse:collapse;font-size:.9em}
+th,td{text-align:left;vertical-align:top;padding:6px 8px;border-top:1px solid var(--line)}
+th{color:var(--mute);font-weight:600;border-top:0}
+td.date{white-space:nowrap}
+td.text{word-break:break-word}
+.badge{display:inline-block;padding:1px 8px;border-radius:4px;font-size:.8em;font-weight:600;border:1px solid currentColor;text-transform:uppercase}
+.badge.info{color:var(--info)}.badge.warning{color:var(--warning)}.badge.danger{color:var(--danger)}
+details summary{cursor:pointer;color:var(--link);font-size:.85em}
+pre{margin:6px 0 0;padding:8px;background:var(--panel);border:1px solid var(--line);border-radius:6px;overflow:auto;white-space:pre-wrap;word-break:break-all;font-size:.85em}
+.extra{color:var(--mute);font-size:.85em;word-break:break-all}
+.pager{display:flex;gap:12px;align-items:center;margin-top:12px}
+@media (max-width:760px){.layout{flex-direction:column}.side{flex:none;width:100%;max-height:30vh}}
+</style>
+</head>
+<body>
+<h1>{{.Title}}</h1>
+{{if .Notice}}<div class="notice">{{.Notice}}</div>{{end}}
+{{if .Error}}<div class="error">{{.Error}}</div>{{end}}
+<div class="layout">
+<nav class="side">
+{{range .Nav}}<h2>{{.Name}}</h2>{{range .Files}}<a href="{{.URL}}"{{if .Active}} class="active" aria-current="page"{{end}}><span>{{.Name}}</span><small>{{.Size}}</small></a>{{end}}{{else}}<h2>No log files</h2>{{end}}
+</nav>
+<main class="main">
+{{if .Hint}}<div class="hint">{{.Hint}}</div>{{end}}
+{{with .Current}}
+<div class="bar">
+<strong>{{.Path}}</strong><span class="mute">{{$.CurrentSz}}</span>
+{{if $.AllowDownload}}<a class="btn" href="{{$.Download}}">Download</a>{{end}}
+{{if $.AllowClean}}<form method="post" action="{{$.ActionURL}}/clean" onsubmit="return confirm('Empty this log file?')"><input type="hidden" name="_token" value="{{$.CSRFToken}}"><input type="hidden" name="file" value="{{.Path}}"><button class="danger" type="submit">Clean</button></form>{{end}}
+{{if $.AllowDelete}}<form method="post" action="{{$.ActionURL}}/delete" onsubmit="return confirm('Delete this log file?')"><input type="hidden" name="_token" value="{{$.CSRFToken}}"><input type="hidden" name="file" value="{{.Path}}"><button class="danger" type="submit">Delete</button></form>
+<form method="post" action="{{$.ActionURL}}/delete-all" onsubmit="return confirm('Delete ALL log files?')"><input type="hidden" name="_token" value="{{$.CSRFToken}}"><button class="danger" type="submit">Delete all</button></form>{{end}}
+</div>
+{{if $.TooLarge}}
+<div class="error">This file is larger than {{$.MaxFileSize}} bytes and is not shown. {{if $.AllowDownload}}Download it to read it.{{end}}</div>
+{{else}}
+<form class="bar" method="get" action="{{$.ActionURL}}">
+<input type="hidden" name="file" value="{{.Path}}">
+<input type="text" name="q" value="{{$.Query.Search}}" placeholder="Search" aria-label="Search">
+<select name="level" aria-label="Level"><option value="">All levels</option>{{range $.Levels}}<option value="{{.}}"{{if eq . $.Query.Level}} selected{{end}}>{{.}}</option>{{end}}</select>
+<button type="submit">Filter</button>
+</form>
+<div class="chips">{{range $.Chips}}<a class="chip{{if .Active}} on{{end}}" href="{{.URL}}">{{.Label}} {{.Count}}</a>{{end}}</div>
+<table>
+<thead><tr>{{if not $.Plain}}<th>Level</th><th>Env</th>{{end}}<th>{{if $.Plain}}Line{{else}}Date{{end}}</th><th>Content</th></tr></thead>
+<tbody>
+{{range $.Result.Entries}}<tr>
+{{if not $.Plain}}<td><span class="badge {{.LevelClass}}">{{.Level}}</span></td><td>{{.Env}}</td>{{end}}
+<td class="date">{{.Date}}</td>
+<td class="text">{{.Message}}{{if .InFile}} <span class="mute">in {{.InFile}}</span>{{end}}{{if .Extra}}<div class="extra">{{.Extra}}</div>{{end}}{{if .Stack}}<details><summary>Stack</summary><pre>{{.Stack}}</pre></details>{{end}}</td>
+</tr>{{else}}<tr><td colspan="4" class="mute">No entries.</td></tr>{{end}}
+</tbody>
+</table>
+<div class="pager">
+{{if $.Prev}}<a href="{{$.Prev}}">&larr; Newer</a>{{end}}
+<span class="mute">{{if $.Total}}{{$.From}}-{{$.To}} of {{$.Total}}{{else}}0 entries{{end}}</span>
+{{if $.Next}}<a href="{{$.Next}}">Older &rarr;</a>{{end}}
+</div>
+{{end}}
+{{else}}{{if not .Hint}}<p class="mute">Select a log file.</p>{{end}}{{end}}
+</main>
+</div>
+</body>
+</html>
