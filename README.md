@@ -28,9 +28,13 @@ These are community packages, not official Laravel packages.
 | Redirects for missing pages | [`redirects`](redirects) | [`laravelgo/redirects`](laravelgo/redirects) | `spatie/laravel-missing-page-redirector` |
 | QR codes | [`qrcode`](qrcode) | [`laravelgo/qrcode`](laravelgo/qrcode) | `simplesoftwareio/simple-qrcode` |
 | HTML purifier | [`purifier`](purifier) | [`laravelgo/purifier`](laravelgo/purifier) | `mews/purifier`, `stevebauman/purify` |
-| Barcodes | [`barcode`](barcode) | [`laravelgo/barcode`](laravelgo/barcode) | `milon/barcode` |
+| Barcodes, 1D and 2D (all milon types) | [`barcode`](barcode) | [`laravelgo/barcode`](laravelgo/barcode) | `milon/barcode` |
 | GeoIP | [`geoip`](geoip) | [`laravelgo/geoip`](laravelgo/geoip) | `torann/geoip`, `stevebauman/location` |
 | Public holidays | [`holidays`](holidays) | [`laravelgo/holidays`](laravelgo/holidays) | `spatie/holidays` |
+| PayPal REST API | [`paypal`](paypal) | [`laravelgo/paypal`](laravelgo/paypal) | `srmklive/paypal` |
+| Trends per period for charts | [`trend`](trend) | [`laravelgo/trend`](laravelgo/trend) | `flowframe/laravel-trend` |
+| Seeders from existing rows | [`seedgen`](seedgen) | [`laravelgo/seedgen`](laravelgo/seedgen) | `orangehill/iseed` |
+| Migrations from an existing database | [`migrationgen`](migrationgen) | [`laravelgo/migrationgen`](laravelgo/migrationgen) | `kitloong/laravel-migrations-generator` |
 
 Most core modules use only the standard library. `qrcode`, `purifier`, `barcode` and `geoip` build on one mature
 library each (named in their READMEs).

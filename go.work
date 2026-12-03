@@ -1,63 +1,79 @@
 go 1.27
 
 use (
-	./netgsm
-	./iletimerkezi
-	./mutlucell
-	./telegram
-	./whatsapp
-	./turkiye
-	./laravelgo/netgsm
-	./laravelgo/iletimerkezi
-	./laravelgo/mutlucell
-	./laravelgo/telegram
-	./laravelgo/whatsapp
-	./laravelgo/turkiye
-	./slug
-	./breadcrumbs
-	./hashids
-	./twilio
-	./sendgrid
-	./captcha
-	./redirects
-	./laravelgo/slug
-	./laravelgo/breadcrumbs
-	./laravelgo/hashids
-	./laravelgo/twilio
-	./laravelgo/sendgrid
-	./laravelgo/captcha
-	./laravelgo/redirects
-	./qrcode
-	./purifier
 	./barcode
+	./breadcrumbs
+	./captcha
 	./geoip
+	./hashids
 	./holidays
-	./laravelgo/qrcode
-	./laravelgo/purifier
+	./iletimerkezi
 	./laravelgo/barcode
+	./laravelgo/breadcrumbs
+	./laravelgo/captcha
 	./laravelgo/geoip
+	./laravelgo/hashids
 	./laravelgo/holidays
+	./laravelgo/iletimerkezi
+	./laravelgo/migrationgen
+	./laravelgo/mutlucell
+	./laravelgo/netgsm
+	./laravelgo/paypal
+	./laravelgo/purifier
+	./laravelgo/qrcode
+	./laravelgo/redirects
+	./laravelgo/seedgen
+	./laravelgo/sendgrid
+	./laravelgo/slug
+	./laravelgo/telegram
+	./laravelgo/trend
+	./laravelgo/turkiye
+	./laravelgo/twilio
+	./laravelgo/whatsapp
+	./migrationgen
+	./mutlucell
+	./netgsm
+	./paypal
+	./purifier
+	./qrcode
+	./redirects
+	./seedgen
+	./sendgrid
+	./slug
+	./telegram
+	./trend
+	./turkiye
+	./twilio
+	./whatsapp
 )
 
 // Adaptörler çekirdeği yer tutucu v0.0.0 ile ister. Yayından önce
 // gerçek sürüm etiketlenir; yerelde bu satırlar çekirdeği diskten alır.
 replace (
-	github.com/ozkanozcan/ozsuite-go/netgsm v0.0.0 => ./netgsm
+	github.com/ozkanozcan/ozsuite-go/barcode v0.0.0 => ./barcode
+	github.com/ozkanozcan/ozsuite-go/breadcrumbs v0.0.0 => ./breadcrumbs
+	github.com/ozkanozcan/ozsuite-go/captcha v0.0.0 => ./captcha
+	github.com/ozkanozcan/ozsuite-go/geoip v0.0.0 => ./geoip
+	github.com/ozkanozcan/ozsuite-go/hashids v0.0.0 => ./hashids
+	github.com/ozkanozcan/ozsuite-go/holidays v0.0.0 => ./holidays
 	github.com/ozkanozcan/ozsuite-go/iletimerkezi v0.0.0 => ./iletimerkezi
 	github.com/ozkanozcan/ozsuite-go/mutlucell v0.0.0 => ./mutlucell
-	github.com/ozkanozcan/ozsuite-go/telegram v0.0.0 => ./telegram
-	github.com/ozkanozcan/ozsuite-go/whatsapp v0.0.0 => ./whatsapp
-	github.com/ozkanozcan/ozsuite-go/turkiye v0.0.0 => ./turkiye
-	github.com/ozkanozcan/ozsuite-go/slug v0.0.0 => ./slug
-	github.com/ozkanozcan/ozsuite-go/breadcrumbs v0.0.0 => ./breadcrumbs
-	github.com/ozkanozcan/ozsuite-go/hashids v0.0.0 => ./hashids
-	github.com/ozkanozcan/ozsuite-go/twilio v0.0.0 => ./twilio
-	github.com/ozkanozcan/ozsuite-go/sendgrid v0.0.0 => ./sendgrid
-	github.com/ozkanozcan/ozsuite-go/captcha v0.0.0 => ./captcha
-	github.com/ozkanozcan/ozsuite-go/redirects v0.0.0 => ./redirects
-	github.com/ozkanozcan/ozsuite-go/qrcode v0.0.0 => ./qrcode
+	github.com/ozkanozcan/ozsuite-go/netgsm v0.0.0 => ./netgsm
 	github.com/ozkanozcan/ozsuite-go/purifier v0.0.0 => ./purifier
-	github.com/ozkanozcan/ozsuite-go/barcode v0.0.0 => ./barcode
-	github.com/ozkanozcan/ozsuite-go/geoip v0.0.0 => ./geoip
-	github.com/ozkanozcan/ozsuite-go/holidays v0.0.0 => ./holidays
+	github.com/ozkanozcan/ozsuite-go/qrcode v0.0.0 => ./qrcode
+	github.com/ozkanozcan/ozsuite-go/redirects v0.0.0 => ./redirects
+	github.com/ozkanozcan/ozsuite-go/sendgrid v0.0.0 => ./sendgrid
+	github.com/ozkanozcan/ozsuite-go/slug v0.0.0 => ./slug
+	github.com/ozkanozcan/ozsuite-go/telegram v0.0.0 => ./telegram
+	github.com/ozkanozcan/ozsuite-go/turkiye v0.0.0 => ./turkiye
+	github.com/ozkanozcan/ozsuite-go/twilio v0.0.0 => ./twilio
+	github.com/ozkanozcan/ozsuite-go/whatsapp v0.0.0 => ./whatsapp
 )
+
+replace github.com/ozkanozcan/ozsuite-go/paypal v0.0.0 => ./paypal
+
+replace github.com/ozkanozcan/ozsuite-go/migrationgen v0.0.0 => ./migrationgen
+
+replace github.com/ozkanozcan/ozsuite-go/trend v0.0.0 => ./trend
+
+replace github.com/ozkanozcan/ozsuite-go/seedgen v0.0.0 => ./seedgen

@@ -1,13 +1,15 @@
 # Durum
 
 ## Şu an
-18 paket x (çekirdek + Laravel Go adaptörü) = 36 modül yayında, public depo
-`github.com/ozkanozcan/ozsuite-go`. Sürümler: telegram ve whatsapp v0.2.0,
-diğerleri v0.1.0. Yeni sürüm: `scripts/release.sh <paket> <sürüm>` (kaldığı
+22 paket x (çekirdek + Laravel Go adaptörü) = 44 modül yayında, public depo
+`github.com/ozkanozcan/ozsuite-go`. Sürümler: telegram, whatsapp ve barcode v0.2.0,
+diğerleri v0.1.0. 2026-12-03'te eklenenler: paypal, trend, seedgen, migrationgen;
+barcode milon'un 34 türüne çıktı. Yeni sürüm: `scripts/release.sh <paket> <sürüm>` (kaldığı
 yerden devam eder; proxy.golang.org GitHub'a ulaşamazsa bekle, tekrar çalıştır).
 Takip listesi (package-port.laravel.cloud) PR'ları: tighten/laravel-package-port
-#2 (telegram), #3 (sekiz "Needs port" satırı), #4 (qrcode, purifier, barcode,
-geoip ana kayıt; holidays ve telegram-bot-sdk yalnızca alternatif).
+#2 (telegram), #3 (sekiz "Needs port" satırı), #4 (qrcode, purifier, geoip; barcode #27'ye taşındı).
+Paket başına ayrı PR'lar (Rust + Go aynı dosyada, ana oturum açtı): #25 trend, #27 barcode,
+#28 iseed, #29 migrations-generator, #30 paypal. #3 artık yalnızca missing-page-redirector.
 
 ## Sıradaki
 - Takip listesi PR'larına gelen yorumları yanıtla.
