@@ -1,0 +1,16 @@
+package seeders
+
+import (
+	"context"
+
+	"go.laravel.com/db"
+)
+
+// emptyTableSeeder is an auto generated seeder for the `empty` table.
+func emptyTableSeeder(ctx context.Context) error {
+	if _, err := db.Table("empty").Delete(ctx); err != nil {
+		return err
+	}
+
+	return nil
+}

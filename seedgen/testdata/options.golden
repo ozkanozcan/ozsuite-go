@@ -1,0 +1,82 @@
+package seeders
+
+import (
+	"context"
+	"encoding/base64"
+	"math"
+
+	seedevent "example.com/app/events"
+	"go.laravel.com/db"
+	"go.laravel.com/event"
+	"go.laravel.com/schema"
+)
+
+// demoBlogPostsTableBackupSeeder is an auto generated seeder for the `blog_posts` table.
+func demoBlogPostsTableBackupSeeder(ctx context.Context) error {
+	if err := event.Dispatch(ctx, seedevent.SeedingStarted{}); err != nil {
+		return err
+	}
+
+	ctx = db.Connection(ctx, "reporting")
+
+	if err := schema.WithoutForeignKeyConstraints(ctx, func(ctx context.Context) error {
+		if _, err := db.Table("blog_posts").Delete(ctx); err != nil {
+			return err
+		}
+
+		if err := db.Table("blog_posts").Insert(ctx,
+			db.Values{
+				"id":    1,
+				"title": "One",
+				"cover": demoBlogPostsTableBackupSeederBase64("AAH+/w=="),
+				"thumb": demoBlogPostsTableBackupSeederBase64("CQ=="),
+				"ratio": math.Inf(1),
+			},
+			db.Values{
+				"id":    2,
+				"title": "Two",
+				"cover": []byte{},
+				"thumb": nil,
+				"ratio": math.NaN(),
+			},
+		); err != nil {
+			return err
+		}
+
+		if err := db.Table("blog_posts").Insert(ctx,
+			db.Values{
+				"id":    3,
+				"title": "Three",
+				"cover": nil,
+				"thumb": nil,
+				"ratio": 0.5,
+			},
+		); err != nil {
+			return err
+		}
+
+		return nil
+	}); err != nil {
+		return err
+	}
+
+	// Move the PostgreSQL sequence of `id` past the largest seeded id.
+	if db.From(ctx).Dialect() == db.Postgres {
+		if _, err := db.Exec(ctx, "SELECT setval(pg_get_serial_sequence('blog_posts', 'id'), COALESCE((SELECT MAX(id) FROM blog_posts), 1))"); err != nil {
+			return err
+		}
+	}
+
+	if err := event.Dispatch(ctx, seedevent.SeedingDone{}); err != nil {
+		return err
+	}
+
+	return nil
+}
+
+// demoBlogPostsTableBackupSeederBase64 decodes the base64 text of a binary column.
+func demoBlogPostsTableBackupSeederBase64(text string) []byte {
+	data, _ := base64.StdEncoding.DecodeString(text)
+
+	return data
+}

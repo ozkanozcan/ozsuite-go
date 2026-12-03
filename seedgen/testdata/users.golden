@@ -1,0 +1,40 @@
+package seeders
+
+import (
+	"context"
+	"time"
+
+	"go.laravel.com/db"
+)
+
+// usersTableSeeder is an auto generated seeder for the `users` table.
+func usersTableSeeder(ctx context.Context) error {
+	if _, err := db.Table("users").Delete(ctx); err != nil {
+		return err
+	}
+
+	if err := db.Table("users").Insert(ctx,
+		db.Values{
+			"id":         1,
+			"email":      "admin@example.com",
+			"name":       "Admin User",
+			"bio":        nil,
+			"active":     true,
+			"score":      9.5,
+			"created_at": time.Date(2024, time.February, 29, 15, 30, 0, 0, time.UTC),
+		},
+		db.Values{
+			"id":         2,
+			"email":      "o'brien@example.com",
+			"name":       "Özkan \"Quote\" \\ \n",
+			"bio":        "line1\nline2",
+			"active":     false,
+			"score":      3,
+			"created_at": time.Date(2024, time.March, 1, 9, 0, 0, 0, time.FixedZone("+03:00", 10800)),
+		},
+	); err != nil {
+		return err
+	}
+
+	return nil
+}
