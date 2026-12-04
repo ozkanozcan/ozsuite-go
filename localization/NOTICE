@@ -1,0 +1,10 @@
+OzSuite localization is a Go counterpart of mcamara/laravel-localization.
+
+mcamara/laravel-localization
+Copyright (c) 2013 mcamara
+Licensed under the MIT License
+https://github.com/mcamara/laravel-localization
+
+The behaviour of the locale detection, the language negotiation, the URL
+localization and the redirect rules follows that package. The Go code is an
+independent implementation under the MIT License of this repository.
