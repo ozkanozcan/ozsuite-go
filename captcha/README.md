@@ -1,7 +1,9 @@
 # captcha
 
-Server-side captcha verification for Go: Google reCAPTCHA v2 and v3, Cloudflare Turnstile and hCaptcha behind one
-interface, plus the matching widget markup. Standard library only, no framework needed. Part of OzSuite for Go.
+Captcha for Go: self-hosted image captchas in the style of `mews/captcha`, plus server-side verification of Google
+reCAPTCHA v2 and v3, Cloudflare Turnstile and hCaptcha behind one interface and the matching widget markup. No framework
+needed. The only dependency is `golang.org/x/image` (BSD-3-Clause), used to draw the text. Part of OzSuite for Go.
+Also the Go counterpart of [`mews/captcha`](https://github.com/mewebstudio/captcha) (Muharrem ERIN, MIT).
 It is the Go counterpart of the PHP package [`anhskohbo/no-captcha`](https://github.com/anhskohbo/no-captcha) (also
 covering what
 [`ryangjchandler/laravel-cloudflare-turnstile`](https://github.com/ryangjchandler/laravel-cloudflare-turnstile) does for
@@ -17,6 +19,7 @@ go get github.com/ozkanozcan/ozsuite-go/captcha
 ```
 
 Requires Go 1.24 or newer.
+
 
 ## Usage
 
@@ -100,6 +103,34 @@ Every method that talks to the network takes a `context.Context` first, and canc
 - Every error has `Permanent() bool` for retry decisions: true for local and verification errors and for provider codes
   that cannot succeed on retry, false for timeouts, invalid responses and `internal-error`.
 
+## Image captcha
+
+A random text (or a small sum) drawn on a noisy picture that the visitor types back. Nothing leaves your server. The
+builtin presets are `default`, `flat`, `mini`, `inverse` and `math` with the sizes and settings of `mews/captcha`.
+
+```go
+images, err := captcha.NewImageCaptcha()
+store := captcha.NewMemoryStore()
+
+issued, err := store.Issue(images, "default") // issued.Image (JPEG), issued.Key, issued.DataURI(), issued.Sensitive
+ok := store.Check(issued.Key, typedByTheVisitor)
+```
+
+`MemoryStore` plays the API mode of `mews/captcha`: a key works once (a wrong answer burns it) and expires with the
+preset's `Expire` (60 seconds). It lives in one process; with several, call `images.Generate(preset)` and keep
+`generated.Answer` (a JSON serializable salted SHA-256 digest, compared in constant time) in a shared store.
+
+Options of a preset (`captcha.ImageOptions`, the keys of a `config/captcha.php` entry): `Characters`, `Length`, `Width`,
+`Height`, `Angle`, `Lines`, `LineWidth`, `LineColor`, `FontColors`, `BackgroundColor`, `BackgroundImage`, `Contrast`,
+`Quality`, `Sharpen`, `Blur`, `Invert`, `Sensitive`, `Math`, `TextLeftPadding`, `MarginTop`, `Expire`, `Format` (JPEG or
+PNG). Add presets with `captcha.WithPreset(name, options)`, change the character set with `WithCharacters`, and use your own
+fonts and backgrounds with `WithFontsDir` and `WithBackgroundsDir`. `ImgTag` and `WithCacheBuster` build the `<img>` tag
+and the cache-busting URL (`captcha_img()` and `captcha_src()`).
+
+Two fonts are built in, ABeeZee and Asap Bold (SIL Open Font License 1.1, see [NOTICE](NOTICE)). The background is a
+generated texture, so no image assets are bundled; point `WithBackgroundsDir` at your own pictures for the look of the
+original. `ImageOptions.FixedAnswer` makes the answer fixed for tests (never in production).
+
 ## Testing
 
 Point `Config.VerifyURL` (or `WithVerifyURL`) at an `httptest` server. The package's own tests never call a provider.
@@ -110,10 +141,16 @@ and secret `1x0000000000000000000000000000000AA` always pass; `2x000000000000000
 
 ## Differences from the PHP packages
 
-Covered: reCAPTCHA v2 and v3, Turnstile and hCaptcha verification, v3 score, action and hostname checks, widget and
+`mews/captcha`: covered are the five presets and all their options, text and math captchas, case sensitivity, custom
+fonts and backgrounds, expiry, API mode with key, data URI and `sensitive`, the `captcha_src`/`captcha_img` helpers and
+the one-try rule; about 90 percent including the Laravel Go adapter. Not covered: the `encrypt` option (the API key is a
+random id, the answer stays hashed in the store), the bundled background images and four of its six fonts, the Imagick
+driver, the facade and Lumen controller (PHP specific). The pictures are not pixel identical to the PHP package's.
+
+`no-captcha`: covered are reCAPTCHA v2 and v3, Turnstile and hCaptcha verification, v3 score, action and hostname checks, widget and
 script markup. Not covered: reCAPTCHA Enterprise, the invisible-button helpers and display-name macros of
 `no-captcha`, and the `Captcha::` Blade and form-macro API. Those are PHP and Blade specific.
 
 ## License
 
-MIT.
+MIT. The notices of `mews/captcha` and of the bundled fonts are in [NOTICE](NOTICE).
