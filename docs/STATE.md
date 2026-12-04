@@ -4,7 +4,7 @@
 43 paket x (çekirdek + Laravel Go adaptörü) = 86 modül yayında, public depo
 `github.com/ozkanozcan/ozsuite-go`. Sürümler: telegram, whatsapp ve barcode v0.2.0,
 diğerleri v0.1.0. 2026-12-03'te eklenenler: paypal, trend, seedgen, migrationgen;
-barcode milon'un 34 türüne çıktı. 2026-12-04'te 21 paket daha (agent, browserdetect, disposableemail, logviewer, logfake, avatar, columnsortable, cloudflare, xssprotection, fastexcel, revisionable, modelfilter, querycache, mollie, laratrust, bouncer, geocoder, openai, nestedset, localization, crosssearch) v0.1.0 ve captcha v0.2.0 (görsel captcha). Yeni sürüm: `scripts/release.sh <paket> <sürüm>` (kaldığı
+barcode milon'un 34 türüne çıktı. 2026-12-04'te 21 paket daha (agent, browserdetect, disposableemail, logviewer, logfake, avatar, columnsortable, cloudflare, xssprotection, fastexcel, revisionable, modelfilter, querycache, mollie, laratrust, bouncer, geocoder, openai, nestedset, localization, crosssearch) v0.1.0 ve captcha v0.2.0 (görsel captcha). 2026-12-04: lighthouse v0.1.0 (nuwave/lighthouse, gqlparser + kendi yürütücü, 97 direktiften 87, %89.7; eksik: async, bind, broadcast, cache*, search, subscription, upload, iç içe mutasyonlar). Takip listesinde Go satırını #39 üzerinden ana oturum ekleyecek. Yeni sürüm: `scripts/release.sh <paket> <sürüm>` (kaldığı
 yerden devam eder; proxy.golang.org GitHub'a ulaşamazsa bekle, tekrar çalıştır).
 Takip listesi (package-port.laravel.cloud) PR'ları: tighten/laravel-package-port
 #2 (telegram), #3 (sekiz "Needs port" satırı), #4 (qrcode, purifier, geoip; barcode #27'ye taşındı).

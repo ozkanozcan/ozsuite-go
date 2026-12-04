@@ -56,6 +56,7 @@ These are community packages, not official Laravel packages.
 | Nested set trees | [`nestedset`](nestedset) | [`laravelgo/nestedset`](laravelgo/nestedset) | `kalnoy/nestedset` |
 | Locale URL prefixes and localized routes | [`localization`](localization) | [`laravelgo/localization`](laravelgo/localization) | `mcamara/laravel-localization` |
 | Search across models | [`crosssearch`](crosssearch) | [`laravelgo/crosssearch`](laravelgo/crosssearch) | `protonemedia/laravel-cross-eloquent-search` |
+| SDL-first GraphQL server (87 of 97 directives) | [`lighthouse`](lighthouse) | [`laravelgo/lighthouse`](laravelgo/lighthouse) | `nuwave/lighthouse` |
 
 Most core modules use only the standard library. `qrcode`, `purifier`, `barcode` and `geoip` build on one mature
 library each (named in their READMEs).
