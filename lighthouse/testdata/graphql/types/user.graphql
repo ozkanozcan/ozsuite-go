@@ -1,0 +1,24 @@
+type User {
+    id: ID!
+    name: String!
+    displayName: String! @rename(attribute: "name")
+    email: String!
+    shout: String! @method(name: "shout")
+    created_at: DateTime
+    posts(orderBy: _ @orderBy(columns: ["votes"]), first: Int @limit): [Post!]! @hasMany
+    pagedPosts: [Post!]! @hasMany(relation: "posts", type: PAGINATOR, defaultCount: 2)
+    connectedPosts: [Post!]! @hasMany(relation: "posts", type: CONNECTION, defaultCount: 2)
+    latestPost: Post @hasOne(relation: "posts")
+    roles: [Role!]! @belongsToMany
+    postsCount: Int! @count(relation: "posts")
+    rolesCount: Int! @count(relation: "roles")
+}
+
+type Role {
+    id: ID!
+    name: String!
+}
+
+extend type Query {
+    roles: [Role!]! @all @orderBy(column: "id")
+}

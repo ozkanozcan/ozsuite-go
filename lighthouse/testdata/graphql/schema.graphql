@@ -1,0 +1,78 @@
+#import types/*.graphql
+
+"A datetime string with format `Y-m-d H:i:s`, e.g. `2018-05-23 13:43:32`."
+scalar DateTime @scalar(class: "Nuwave\\Lighthouse\\Schema\\Types\\Scalars\\DateTime")
+
+"An email address, checked by a scalar registered in Go."
+scalar Email @scalar(class: "App\\GraphQL\\Scalars\\Email")
+
+type Query {
+    "Find a single user by an identifying attribute."
+    user(
+        id: ID @eq @rules(apply: ["prohibits:email", "required_without:email"])
+        email: String @eq @rules(apply: ["prohibits:id", "required_without:id", "email"])
+    ): User @find
+
+    "List multiple users."
+    users(
+        name: String @where(operator: "like")
+        orderBy: _ @orderBy(columns: ["id", "name"])
+    ): [User!]! @paginate(defaultCount: 10, maxCount: 50)
+
+    usersSimple: [User!]! @paginate(type: SIMPLE) @orderBy(column: "id")
+    usersConnection: [User!]! @paginate(type: CONNECTION) @orderBy(column: "id")
+
+    allUsers(ids: [ID!] @in(key: "id"), notName: String @neq(key: "name"), except: [ID!] @notIn(key: "id")): [User!]!
+        @all
+        @orderBy(column: "id", direction: DESC)
+
+    firstPost(status: PostStatus @eq): Post @first @orderBy(column: "id")
+    postsBetween(votes: VoteRange @whereBetween): [Post!]! @all @orderBy(column: "id")
+    postsByKey(ids: [ID!]! @whereKey, first: Int @limit): [Post!]! @all @orderBy(column: "id")
+    postsSince(year: Int @where(key: "created_at", clause: "whereYear")): [Post!]! @all @orderBy(column: "id")
+    postsAbove(votes: Int @where(key: "votes", operator: ">", ignoreNull: true)): [Post!]! @all @orderBy(column: "id")
+    publishedPosts: [Post!]! @all(scopes: ["published"]) @orderBy(column: "id")
+    builtPosts(minVotes: Int): [Post!]! @all(builder: "MinVotes")
+    trimmed(title: String @trim @eq): Post @first
+    postCount: Int! @count(model: "Post")
+    draftCount: Int! @count(model: "Post") @eq(key: "status", value: "draft")
+    filteredPosts(filter: PostFilter @spread): [Post!]! @all @orderBy(column: "id")
+
+    me: User @auth
+    secret: String @guard @field(resolver: "Secret")
+    hello(name: String!): String! @field(resolver: "App\\GraphQL\\Queries\\Hello")
+    userByEmail(email: Email! @eq): User @find
+    failing: String @field(resolver: "Fail")
+    clientFailing: String @field(resolver: "ClientFail")
+}
+
+type Mutation {
+    createUser(input: CreateUserInput! @spread): User! @create
+    updateUser(id: ID!, displayName: String @rename(attribute: "name")): User @update
+    upsertUser(id: ID, name: String!, email: String!, password: String!): User! @upsert
+    upsertByEmail(name: String!, email: String!, password: String!): User! @upsert(identifyingColumns: ["email"])
+    deleteUser(id: ID! @whereKey): User @delete
+    deletePosts(ids: [ID!]!): [Post!]! @delete
+    createPost(title: String! @rules(apply: ["min:3"]), body: String): Post!
+        @guard
+        @inject(context: "user.id", name: "user_id")
+        @create
+    createRole(name: String! @rules(apply: ["unique:roles,name"])): Role! @create
+    failAfterWrite(name: String!): Role @field(resolver: "WriteThenFail")
+}
+
+input CreateUserInput {
+    name: String! @rules(apply: ["required", "max:20"], attribute: "full name")
+    email: String! @rules(apply: ["email"], messages: [{ rule: "email", message: "Give us a real email." }])
+    password: String!
+}
+
+input VoteRange {
+    from: Int!
+    to: Int!
+}
+
+input PostFilter {
+    status: PostStatus @eq
+    minVotes: Int @where(key: "votes", operator: ">=")
+}
