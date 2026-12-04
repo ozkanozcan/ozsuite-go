@@ -24,7 +24,7 @@ These are community packages, not official Laravel packages.
 | Slugs for models | [`slug`](slug) | [`laravelgo/slug`](laravelgo/slug) | `spatie/laravel-sluggable`, `cviebrock/eloquent-sluggable` |
 | Breadcrumbs | [`breadcrumbs`](breadcrumbs) | [`laravelgo/breadcrumbs`](laravelgo/breadcrumbs) | `diglactic/laravel-breadcrumbs` |
 | Hashids | [`hashids`](hashids) | [`laravelgo/hashids`](laravelgo/hashids) | `vinkla/hashids` |
-| reCAPTCHA, hCaptcha, Turnstile | [`captcha`](captcha) | [`laravelgo/captcha`](laravelgo/captcha) | `anhskohbo/no-captcha` |
+| Image captcha, reCAPTCHA, hCaptcha, Turnstile | [`captcha`](captcha) | [`laravelgo/captcha`](laravelgo/captcha) | `mews/captcha`, `anhskohbo/no-captcha` |
 | Redirects for missing pages | [`redirects`](redirects) | [`laravelgo/redirects`](laravelgo/redirects) | `spatie/laravel-missing-page-redirector` |
 | QR codes | [`qrcode`](qrcode) | [`laravelgo/qrcode`](laravelgo/qrcode) | `simplesoftwareio/simple-qrcode` |
 | HTML purifier | [`purifier`](purifier) | [`laravelgo/purifier`](laravelgo/purifier) | `mews/purifier`, `stevebauman/purify` |
@@ -35,6 +35,27 @@ These are community packages, not official Laravel packages.
 | Trends per period for charts | [`trend`](trend) | [`laravelgo/trend`](laravelgo/trend) | `flowframe/laravel-trend` |
 | Seeders from existing rows | [`seedgen`](seedgen) | [`laravelgo/seedgen`](laravelgo/seedgen) | `orangehill/iseed` |
 | Migrations from an existing database | [`migrationgen`](migrationgen) | [`laravelgo/migrationgen`](laravelgo/migrationgen) | `kitloong/laravel-migrations-generator` |
+| User agent parsing | [`agent`](agent) | [`laravelgo/agent`](laravelgo/agent) | `jenssegers/agent` |
+| Browser, platform and device detection | [`browserdetect`](browserdetect) | [`laravelgo/browserdetect`](laravelgo/browserdetect) | `hisorange/browser-detect` |
+| Disposable email validation | [`disposableemail`](disposableemail) | [`laravelgo/disposableemail`](laravelgo/disposableemail) | `propaganistas/laravel-disposable-email` |
+| Log viewer page | [`logviewer`](logviewer) | [`laravelgo/logviewer`](laravelgo/logviewer) | `rap2hpoutre/laravel-log-viewer` |
+| Fake logger for tests | [`logfake`](logfake) | [`laravelgo/logfake`](laravelgo/logfake) | `timacdonald/log-fake` |
+| Initials avatars | [`avatar`](avatar) | [`laravelgo/avatar`](laravelgo/avatar) | `laravolt/avatar` |
+| Sortable columns | [`columnsortable`](columnsortable) | [`laravelgo/columnsortable`](laravelgo/columnsortable) | `kyslik/column-sortable` |
+| Cloudflare trusted proxies | [`cloudflare`](cloudflare) | [`laravelgo/cloudflare`](laravelgo/cloudflare) | `monicahq/laravel-cloudflare` |
+| XSS input protection | [`xssprotection`](xssprotection) | [`laravelgo/xssprotection`](laravelgo/xssprotection) | `protonemedia/laravel-xss-protection` |
+| Excel and CSV import and export | [`fastexcel`](fastexcel) | [`laravelgo/fastexcel`](laravelgo/fastexcel) | `rap2hpoutre/fast-excel` |
+| Revision history for models | [`revisionable`](revisionable) | [`laravelgo/revisionable`](laravelgo/revisionable) | `venturecraft/revisionable` |
+| Model filters from request input | [`modelfilter`](modelfilter) | [`laravelgo/modelfilter`](laravelgo/modelfilter) | `tucker-eric/eloquentfilter` |
+| Query result cache | [`querycache`](querycache) | [`laravelgo/querycache`](laravelgo/querycache) | `rennokki/laravel-eloquent-query-cache` |
+| Mollie payments | [`mollie`](mollie) | [`laravelgo/mollie`](laravelgo/mollie) | `mollie/laravel-mollie` |
+| Roles, permissions and teams | [`laratrust`](laratrust) | [`laravelgo/laratrust`](laravelgo/laratrust) | `santigarcor/laratrust` |
+| Abilities and roles | [`bouncer`](bouncer) | [`laravelgo/bouncer`](laravelgo/bouncer) | `silber/bouncer` |
+| Geocoding with chained providers | [`geocoder`](geocoder) | [`laravelgo/geocoder`](laravelgo/geocoder) | `toin0u/geocoder-laravel` |
+| OpenAI API client | [`openai`](openai) | [`laravelgo/openai`](laravelgo/openai) | `openai-php/laravel` |
+| Nested set trees | [`nestedset`](nestedset) | [`laravelgo/nestedset`](laravelgo/nestedset) | `kalnoy/nestedset` |
+| Locale URL prefixes and localized routes | [`localization`](localization) | [`laravelgo/localization`](laravelgo/localization) | `mcamara/laravel-localization` |
+| Search across models | [`crosssearch`](crosssearch) | [`laravelgo/crosssearch`](laravelgo/crosssearch) | `protonemedia/laravel-cross-eloquent-search` |
 
 Most core modules use only the standard library. `qrcode`, `purifier`, `barcode` and `geoip` build on one mature
 library each (named in their READMEs).

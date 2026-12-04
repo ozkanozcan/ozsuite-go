@@ -1,27 +1,59 @@
 go 1.27
 
 use (
+	./agent
+	./avatar
 	./barcode
+	./bouncer
 	./breadcrumbs
+	./browserdetect
 	./captcha
+	./cloudflare
+	./columnsortable
+	./crosssearch
+	./disposableemail
+	./fastexcel
+	./geocoder
 	./geoip
 	./hashids
 	./holidays
 	./iletimerkezi
+	./laratrust
+	./laravelgo/agent
+	./laravelgo/avatar
 	./laravelgo/barcode
+	./laravelgo/bouncer
 	./laravelgo/breadcrumbs
+	./laravelgo/browserdetect
 	./laravelgo/captcha
+	./laravelgo/cloudflare
+	./laravelgo/columnsortable
+	./laravelgo/crosssearch
+	./laravelgo/disposableemail
+	./laravelgo/fastexcel
+	./laravelgo/geocoder
 	./laravelgo/geoip
 	./laravelgo/hashids
 	./laravelgo/holidays
 	./laravelgo/iletimerkezi
+	./laravelgo/laratrust
+	./laravelgo/lighthouse
+	./laravelgo/localization
+	./laravelgo/logfake
+	./laravelgo/logviewer
 	./laravelgo/migrationgen
+	./laravelgo/modelfilter
+	./laravelgo/mollie
 	./laravelgo/mutlucell
+	./laravelgo/nestedset
 	./laravelgo/netgsm
+	./laravelgo/openai
 	./laravelgo/paypal
 	./laravelgo/purifier
 	./laravelgo/qrcode
+	./laravelgo/querycache
 	./laravelgo/redirects
+	./laravelgo/revisionable
 	./laravelgo/seedgen
 	./laravelgo/sendgrid
 	./laravelgo/slug
@@ -30,13 +62,24 @@ use (
 	./laravelgo/turkiye
 	./laravelgo/twilio
 	./laravelgo/whatsapp
+	./laravelgo/xssprotection
+	./lighthouse
+	./localization
+	./logfake
+	./logviewer
 	./migrationgen
+	./modelfilter
+	./mollie
 	./mutlucell
+	./nestedset
 	./netgsm
+	./openai
 	./paypal
 	./purifier
 	./qrcode
+	./querycache
 	./redirects
+	./revisionable
 	./seedgen
 	./sendgrid
 	./slug
@@ -45,6 +88,7 @@ use (
 	./turkiye
 	./twilio
 	./whatsapp
+	./xssprotection
 )
 
 // Adaptörler çekirdeği yer tutucu v0.0.0 ile ister. Yayından önce
@@ -77,3 +121,47 @@ replace github.com/ozkanozcan/ozsuite-go/migrationgen v0.0.0 => ./migrationgen
 replace github.com/ozkanozcan/ozsuite-go/trend v0.0.0 => ./trend
 
 replace github.com/ozkanozcan/ozsuite-go/seedgen v0.0.0 => ./seedgen
+
+replace github.com/ozkanozcan/ozsuite-go/logfake v0.0.0 => ./logfake
+
+replace github.com/ozkanozcan/ozsuite-go/xssprotection v0.0.0 => ./xssprotection
+
+replace github.com/ozkanozcan/ozsuite-go/disposableemail v0.0.0 => ./disposableemail
+
+replace github.com/ozkanozcan/ozsuite-go/logviewer v0.0.0 => ./logviewer
+
+replace github.com/ozkanozcan/ozsuite-go/agent v0.0.0 => ./agent
+
+replace github.com/ozkanozcan/ozsuite-go/fastexcel v0.0.0 => ./fastexcel
+
+replace github.com/ozkanozcan/ozsuite-go/cloudflare v0.0.0 => ./cloudflare
+
+replace github.com/ozkanozcan/ozsuite-go/nestedset v0.0.0 => ./nestedset
+
+replace github.com/ozkanozcan/ozsuite-go/localization v0.0.0 => ./localization
+
+replace github.com/ozkanozcan/ozsuite-go/crosssearch v0.0.0 => ./crosssearch
+
+replace github.com/ozkanozcan/ozsuite-go/modelfilter v0.0.0 => ./modelfilter
+
+replace github.com/ozkanozcan/ozsuite-go/revisionable v0.0.0 => ./revisionable
+
+replace github.com/ozkanozcan/ozsuite-go/browserdetect v0.0.0 => ./browserdetect
+
+replace github.com/ozkanozcan/ozsuite-go/columnsortable v0.0.0 => ./columnsortable
+
+replace github.com/ozkanozcan/ozsuite-go/querycache v0.0.0 => ./querycache
+
+replace github.com/ozkanozcan/ozsuite-go/avatar v0.0.0 => ./avatar
+
+replace github.com/ozkanozcan/ozsuite-go/bouncer v0.0.0 => ./bouncer
+
+replace github.com/ozkanozcan/ozsuite-go/laratrust v0.0.0 => ./laratrust
+
+replace github.com/ozkanozcan/ozsuite-go/geocoder v0.0.0 => ./geocoder
+
+replace github.com/ozkanozcan/ozsuite-go/openai v0.0.0 => ./openai
+
+replace github.com/ozkanozcan/ozsuite-go/lighthouse v0.0.0 => ./lighthouse
+
+replace github.com/ozkanozcan/ozsuite-go/mollie v0.0.0 => ./mollie
