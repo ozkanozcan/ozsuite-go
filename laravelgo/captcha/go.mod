@@ -3,7 +3,7 @@ module github.com/ozkanozcan/ozsuite-go/laravelgo/captcha
 go 1.27
 
 require (
-	github.com/ozkanozcan/ozsuite-go/captcha v0.1.0
+	github.com/ozkanozcan/ozsuite-go/captcha v0.2.0
 	go.laravel.com v0.1.0
 )
 
@@ -30,6 +30,7 @@ require (
 	go.opentelemetry.io/proto/otlp v1.11.0 // indirect
 	go.uber.org/atomic v1.12.0 // indirect
 	golang.org/x/crypto v0.59.0 // indirect
+	golang.org/x/image v0.34.0 // indirect
 	golang.org/x/net v0.62.0 // indirect
 	golang.org/x/sys v0.50.0 // indirect
 	golang.org/x/term v0.48.0 // indirect

@@ -1,0 +1,6 @@
+laravelgo/captcha
+Copyright (c) 2026 Özkan Özcan, released under the MIT License (see LICENSE).
+
+The image captcha part is a Laravel Go counterpart of mews/captcha (Copyright (c) 2015 MeWebStudio - Muharrem ERIN,
+MIT License). See the NOTICE file of the core module, ../../captcha/NOTICE, for the full license text and for the fonts
+bundled in the core module (SIL Open Font License 1.1). No source code or image assets of mews/captcha are used.
