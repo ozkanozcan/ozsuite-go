@@ -1,7 +1,9 @@
 # OzSuite for Go
 
-Turkey-specific integrations for Go: SMS providers, messaging channels and
-location data. Every package has two modules:
+Open-source packages for Go and Laravel Go: ports of popular Laravel packages
+(roles and permissions, GraphQL, slugs, QR codes, captcha and more) next to
+Turkey-specific integrations such as SMS providers and location data. Every
+package has two modules:
 
 - a **core module** that uses only the Go standard library and works in any Go
   program (net/http, Gin, Echo, Fiber, CLI tools, workers), and
@@ -10,6 +12,9 @@ location data. Every package has two modules:
   validation rules). Only the adapter depends on `go.laravel.com`.
 
 These are community packages, not official Laravel packages.
+
+To see every package working in one Laravel Go application, run the
+[ozsuite-go-demo](https://github.com/ozkanozcan/ozsuite-go-demo).
 
 | Package | Core module | Laravel Go adapter | PHP counterpart |
 |---|---|---|---|

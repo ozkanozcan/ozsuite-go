@@ -39,3 +39,11 @@ Paket başına ayrı PR'lar (Rust + Go aynı dosyada, ana oturum açtı): #25 tr
 ## Engeller / Devir notu
 - Laravel Go v0.1.0 beta; kırıcı değişiklik gelirse yalnızca adaptörler etkilenir.
 - Adaptörler yerelde go.work `replace` satırlarıyla çekirdeği diskten alır.
+
+## Demo kurulurken bulunan paket eksikleri (2026-12-04, düzeltilmedi)
+- laratrust (laravelgo, middleware.go:72): misafir kullanıcıda guard tipi farklıysa r.User[U]() panic veriyor.
+- redirects: Logger nil ise slog.Default() uygulama logger'ı kurulmadan bağlanıyor; MissingURL adaptörden dışa aktarılmıyor.
+- Dışa aktarım eksikleri: migrationgen NowOptions; turkiye ve qrcode çekirdek tipleri ve Parse fonksiyonları.
+- lighthouse ve geoip yalnızca dosya yolu kabul ediyor (embed edilen şema ve veritabanı için io/fs desteği yok).
+- columnsortable bilinmeyen sütunu sessizce yok sayıyor; querycache'te isabet/ıska bilgisi yok; crosssearch varsayılanı baştan joker içermiyor.
+- Demo: github.com/ozkanozcan/ozsuite-go-demo (44 paket, 56 test).
