@@ -243,6 +243,14 @@ mock.LastRequest().Path() // "/v2/checkout/orders/5O190127TN364715T"
 
 The package's own tests run against `httptest` servers and never call PayPal.
 
+## Support and custom work
+
+This package is built and maintained by [Özkan Özcan](https://ozkanozcan.com). See it running in the
+[live demo](https://godemo.ozkanozcan.com).
+
+Need a fix sooner, a custom feature, a port of another Laravel package, or a project moved to Laravel Go?
+[Hire me](https://ozkanozcan.com/laravel-rust/?utm_source=github&utm_medium=readme&utm_campaign=ozsuite-go-paypal): I reply within one working day.
+
 ## License
 
 MIT. See [LICENSE](LICENSE). The original PHP package's license is kept in [NOTICE](NOTICE).

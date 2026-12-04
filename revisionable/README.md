@@ -75,6 +75,14 @@ text := revisionable.FormatValue("public", revisionable.Str("1"), opts.Formatted
 
 About 45% of the package on its own (the decision and display logic); with the adapter about 90%.
 
+## Support and custom work
+
+This package is built and maintained by [Özkan Özcan](https://ozkanozcan.com). See it running in the
+[live demo](https://godemo.ozkanozcan.com).
+
+Need a fix sooner, a custom feature, a port of another Laravel package, or a project moved to Laravel Go?
+[Hire me](https://ozkanozcan.com/laravel-rust/?utm_source=github&utm_medium=readme&utm_campaign=ozsuite-go-revisionable): I reply within one working day.
+
 ## License
 
 MIT. See [LICENSE](LICENSE). The API mirrors venturecraft/revisionable (MIT, Copyright (c) 2014 Davis Peixoto);

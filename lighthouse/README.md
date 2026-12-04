@@ -255,6 +255,14 @@ Known differences: nested mutations (relation inputs on `@create` and `@update`)
 deletes of the intermediate model of a through relation are not applied; `@throttle` counts per server
 process.
 
+## Support and custom work
+
+This package is built and maintained by [Özkan Özcan](https://ozkanozcan.com). See it running in the
+[live demo](https://godemo.ozkanozcan.com).
+
+Need a fix sooner, a custom feature, a port of another Laravel package, or a project moved to Laravel Go?
+[Hire me](https://ozkanozcan.com/laravel-rust/?utm_source=github&utm_medium=readme&utm_campaign=ozsuite-go-lighthouse): I reply within one working day.
+
 ## License
 
 MIT. See [LICENSE](LICENSE) and, for the original Lighthouse license, [NOTICE](NOTICE).

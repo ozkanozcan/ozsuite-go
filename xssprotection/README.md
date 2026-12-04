@@ -80,6 +80,14 @@ What of `protonemedia/laravel-xss-protection` the core covers. The middleware, s
 Table tests for strings, options and maps, and a fuzz test (`go test -fuzz FuzzCleanString`) that checks cleaned output
 is clean. No network is used.
 
+## Support and custom work
+
+This package is built and maintained by [Özkan Özcan](https://ozkanozcan.com). See it running in the
+[live demo](https://godemo.ozkanozcan.com).
+
+Need a fix sooner, a custom feature, a port of another Laravel package, or a project moved to Laravel Go?
+[Hire me](https://ozkanozcan.com/laravel-rust/?utm_source=github&utm_medium=readme&utm_campaign=ozsuite-go-xssprotection): I reply within one working day.
+
 ## License
 
 MIT. See NOTICE for the original package's license.

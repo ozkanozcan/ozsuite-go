@@ -137,6 +137,14 @@ Only Messages, Calls and the Account fetch are implemented, as in the Rust crate
 status callbacks as typed values, message and call lookup or listing, Verify, Lookup, subaccounts, and retry logic
 (the `Permanent` method tells your queue whether to retry). Not verified against a live Twilio account.
 
+## Support and custom work
+
+This package is built and maintained by [Özkan Özcan](https://ozkanozcan.com). See it running in the
+[live demo](https://godemo.ozkanozcan.com).
+
+Need a fix sooner, a custom feature, a port of another Laravel package, or a project moved to Laravel Go?
+[Hire me](https://ozkanozcan.com/laravel-rust/?utm_source=github&utm_medium=readme&utm_campaign=ozsuite-go-twilio): I reply within one working day.
+
 ## License
 
 MIT.

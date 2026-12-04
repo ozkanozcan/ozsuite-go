@@ -139,6 +139,14 @@ errors, and compare golden outputs in `testdata`. The golden files pin the encod
 development the PNG output was also scanned with an independent decoder ([gozxing](https://github.com/makiuchi-d/gozxing))
 for UTF-8, long, dotted, colored, logo and Wi-Fi codes.
 
+## Support and custom work
+
+This package is built and maintained by [Özkan Özcan](https://ozkanozcan.com). See it running in the
+[live demo](https://godemo.ozkanozcan.com).
+
+Need a fix sooner, a custom feature, a port of another Laravel package, or a project moved to Laravel Go?
+[Hire me](https://ozkanozcan.com/laravel-rust/?utm_source=github&utm_medium=readme&utm_campaign=ozsuite-go-qrcode): I reply within one working day.
+
 ## License
 
 MIT. The encoder library `github.com/yeqown/go-qrcode/v2` is MIT licensed too.

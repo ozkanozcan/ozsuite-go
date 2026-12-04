@@ -69,6 +69,14 @@ Caching: `b.WithCache(bouncer.NewMemoryCache())`; changes refresh it automatical
 | Custom ability / role / user models, Eloquent traits | not applicable |
 | Migrations, middleware, command, provider | in the adapter |
 
+## Support and custom work
+
+This package is built and maintained by [Özkan Özcan](https://ozkanozcan.com). See it running in the
+[live demo](https://godemo.ozkanozcan.com).
+
+Need a fix sooner, a custom feature, a port of another Laravel package, or a project moved to Laravel Go?
+[Hire me](https://ozkanozcan.com/laravel-rust/?utm_source=github&utm_medium=readme&utm_campaign=ozsuite-go-bouncer): I reply within one working day.
+
 ## License
 
 MIT. See [LICENSE](LICENSE). The design follows `silber/bouncer` (MIT, Copyright (c) Joseph Silber); see [NOTICE](NOTICE).

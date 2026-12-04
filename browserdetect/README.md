@@ -90,6 +90,14 @@ Original package: `hisorange/browser-detect`, MIT, by Zsolt Varga. No code was c
 applied with [`uap-go`](https://github.com/ua-parser/uap-go) (Apache-2.0, which depends on `hashicorp/golang-lru`, MPL-2.0).
 Bots come from [`crawler-user-agents`](https://github.com/monperrus/crawler-user-agents) (MIT). See [NOTICE](NOTICE).
 
+## Support and custom work
+
+This package is built and maintained by [Özkan Özcan](https://ozkanozcan.com). See it running in the
+[live demo](https://godemo.ozkanozcan.com).
+
+Need a fix sooner, a custom feature, a port of another Laravel package, or a project moved to Laravel Go?
+[Hire me](https://ozkanozcan.com/laravel-rust/?utm_source=github&utm_medium=readme&utm_campaign=ozsuite-go-browserdetect): I reply within one working day.
+
 ## License
 
 MIT. See [LICENSE](LICENSE) and [NOTICE](NOTICE).

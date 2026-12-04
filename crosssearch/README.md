@@ -116,3 +116,11 @@ to union columns of different types, so order columns are cast to `text` there b
 | `when`, `tap` (Conditionable) | not applicable, use `if` |
 
 Estimated coverage of the PHP package including its Laravel integration: about 90% for this module with the adapter.
+
+## Support and custom work
+
+This package is built and maintained by [Özkan Özcan](https://ozkanozcan.com). See it running in the
+[live demo](https://godemo.ozkanozcan.com).
+
+Need a fix sooner, a custom feature, a port of another Laravel package, or a project moved to Laravel Go?
+[Hire me](https://ozkanozcan.com/laravel-rust/?utm_source=github&utm_medium=readme&utm_campaign=ozsuite-go-crosssearch): I reply within one working day.

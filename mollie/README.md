@@ -94,6 +94,14 @@ merchant := client.WithToken(token.AccessToken)
 
 Estimated coverage of the PHP package including its integration (with the adapter): about 85 percent.
 
+## Support and custom work
+
+This package is built and maintained by [Özkan Özcan](https://ozkanozcan.com). See it running in the
+[live demo](https://godemo.ozkanozcan.com).
+
+Need a fix sooner, a custom feature, a port of another Laravel package, or a project moved to Laravel Go?
+[Hire me](https://ozkanozcan.com/laravel-rust/?utm_source=github&utm_medium=readme&utm_campaign=ozsuite-go-mollie): I reply within one working day.
+
 ## License
 
 MIT. See [LICENSE](LICENSE). The API mirrors `mollie/laravel-mollie` (MIT, Copyright (c) 2024 Mollie); its notice is in

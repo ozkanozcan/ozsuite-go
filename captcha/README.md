@@ -151,6 +151,14 @@ driver, the facade and Lumen controller (PHP specific). The pictures are not pix
 script markup. Not covered: reCAPTCHA Enterprise, the invisible-button helpers and display-name macros of
 `no-captcha`, and the `Captcha::` Blade and form-macro API. Those are PHP and Blade specific.
 
+## Support and custom work
+
+This package is built and maintained by [Özkan Özcan](https://ozkanozcan.com). See it running in the
+[live demo](https://godemo.ozkanozcan.com).
+
+Need a fix sooner, a custom feature, a port of another Laravel package, or a project moved to Laravel Go?
+[Hire me](https://ozkanozcan.com/laravel-rust/?utm_source=github&utm_medium=readme&utm_campaign=ozsuite-go-captcha): I reply within one working day.
+
 ## License
 
 MIT. The notices of `mews/captcha` and of the bundled fonts are in [NOTICE](NOTICE).
