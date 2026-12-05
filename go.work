@@ -13,6 +13,8 @@ use (
 	./crosssearch
 	./disposableemail
 	./fastexcel
+	./fcm
+	./flash
 	./geocoder
 	./geoip
 	./hashids
@@ -31,6 +33,8 @@ use (
 	./laravelgo/crosssearch
 	./laravelgo/disposableemail
 	./laravelgo/fastexcel
+	./laravelgo/fcm
+	./laravelgo/flash
 	./laravelgo/geocoder
 	./laravelgo/geoip
 	./laravelgo/hashids
@@ -61,6 +65,7 @@ use (
 	./laravelgo/trend
 	./laravelgo/turkiye
 	./laravelgo/twilio
+	./laravelgo/uuid
 	./laravelgo/whatsapp
 	./laravelgo/xssprotection
 	./lighthouse
@@ -87,6 +92,7 @@ use (
 	./trend
 	./turkiye
 	./twilio
+	./uuid
 	./whatsapp
 	./xssprotection
 )
