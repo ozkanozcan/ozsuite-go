@@ -43,7 +43,8 @@ github.com/kballard/go-shellquote v0.0.0-20180428030007-95032a82bc51/go.mod h1:C
 github.com/kr/pretty v0.3.1/go.mod h1:hoEshYVHaxMs3cyo3Yncou5ZscifuDolrwPKZanG3xk=
 github.com/oapi-codegen/runtime v1.6.0/go.mod h1:GwV7hC2hviaMzj+ITfHVRESK5J2W/GefVwIND/bMGvU=
 github.com/oklog/ulid/v2 v2.1.1/go.mod h1:rcEKHmBBKfef9DhnvX7y1HZBYxjXb0cP5ExxNsTT1QQ=
-github.com/ozkanozcan/ozsuite-go/captcha v0.2.0/go.mod h1:onGYl/KByfZZeZSzLWH82kwFEwHgW0qBhc+aa7CrYMQ=
+github.com/ozkanozcan/ozsuite-go/fcm v0.1.0/go.mod h1:fXmFlwWS4L+NmW8C86XsJaduYK2dQVll6zU7y6X+S9Y=
+github.com/ozkanozcan/ozsuite-go/uuid v0.1.0/go.mod h1:qyZRMA5TqPgj5mniFz1q3it0a32dYMvqG49jjKj5V9s=
 github.com/pbnjay/memory v0.0.0-20210728143218-7b4eea64cf58/go.mod h1:DXv8WO4yhMYhSNPKjeNKa5WY9YCIEBRbNzFFPJbWO6Y=
 github.com/planetscale/vtprotobuf v0.6.1-0.20240319094008-0393e58bdf10/go.mod h1:t/avpk3KcrXxUnYOhZhMXJlSEyie6gQbtLq5NM3loB8=
 github.com/rogpeppe/fastuuid v1.2.0/go.mod h1:jVj6XXZzXRy/MSR5jhDC/2q6DgLz+nrA6LYCDYWNEvQ=

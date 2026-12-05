@@ -24,11 +24,14 @@ To see every package working in one Laravel Go application, run the
 | Telegram Bot API (notifications, webhooks) | [`telegram`](telegram) | [`laravelgo/telegram`](laravelgo/telegram) | `laravel-notification-channels/telegram` |
 | WhatsApp Business Cloud API (notifications, webhooks) | [`whatsapp`](whatsapp) | [`laravelgo/whatsapp`](laravelgo/whatsapp) | - |
 | Twilio SMS, MMS, calls | [`twilio`](twilio) | [`laravelgo/twilio`](laravelgo/twilio) | `laravel-notification-channels/twilio` |
+| Firebase Cloud Messaging | [`fcm`](fcm) | [`laravelgo/fcm`](laravelgo/fcm) | `laravel-notification-channels/fcm` |
 | SendGrid mailer | [`sendgrid`](sendgrid) | [`laravelgo/sendgrid`](laravelgo/sendgrid) | `s-ichikawa/laravel-sendgrid-driver` |
 | Turkey provinces, districts, regions, postal codes | [`turkiye`](turkiye) | [`laravelgo/turkiye`](laravelgo/turkiye) | - |
 | Slugs for models | [`slug`](slug) | [`laravelgo/slug`](laravelgo/slug) | `spatie/laravel-sluggable`, `cviebrock/eloquent-sluggable` |
 | Breadcrumbs | [`breadcrumbs`](breadcrumbs) | [`laravelgo/breadcrumbs`](laravelgo/breadcrumbs) | `diglactic/laravel-breadcrumbs` |
 | Hashids | [`hashids`](hashids) | [`laravelgo/hashids`](laravelgo/hashids) | `vinkla/hashids` |
+| UUIDs (versions 1 to 8) | [`uuid`](uuid) | [`laravelgo/uuid`](laravelgo/uuid) | `webpatser/laravel-uuid` |
+| Flash notifications | [`flash`](flash) | [`laravelgo/flash`](laravelgo/flash) | `laracasts/flash` |
 | Image captcha, reCAPTCHA, hCaptcha, Turnstile | [`captcha`](captcha) | [`laravelgo/captcha`](laravelgo/captcha) | `mews/captcha`, `anhskohbo/no-captcha` |
 | Redirects for missing pages | [`redirects`](redirects) | [`laravelgo/redirects`](laravelgo/redirects) | `spatie/laravel-missing-page-redirector` |
 | QR codes | [`qrcode`](qrcode) | [`laravelgo/qrcode`](laravelgo/qrcode) | `simplesoftwareio/simple-qrcode` |
