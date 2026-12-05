@@ -1,0 +1,270 @@
+package uuid
+
+import (
+	"bytes"
+	"encoding/hex"
+	"strings"
+)
+
+// Namespaces for name based UUIDs, RFC 4122 appendix C.
+const (
+	// NSDNS is the namespace for fully qualified domain names.
+	NSDNS = "6ba7b810-9dad-11d1-80b4-00c04fd430c8"
+	// NSURL is the namespace for URLs.
+	NSURL = "6ba7b811-9dad-11d1-80b4-00c04fd430c8"
+	// NSOID is the namespace for ISO object identifiers.
+	NSOID = "6ba7b812-9dad-11d1-80b4-00c04fd430c8"
+	// NSX500 is the namespace for X.500 distinguished names.
+	NSX500 = "6ba7b814-9dad-11d1-80b4-00c04fd430c8"
+	// NIL is the nil UUID, all zero bits.
+	NIL = "00000000-0000-0000-0000-000000000000"
+)
+
+// Variants as reported by [Uuid.Variant], like the PHP library.
+const (
+	// VariantNCS is the reserved NCS backward compatibility variant.
+	VariantNCS = 0
+	// VariantRFC is the variant of RFC 4122 and RFC 9562.
+	VariantRFC = 1
+	// VariantMicrosoft is the reserved Microsoft backward compatibility variant.
+	VariantMicrosoft = 2
+	// VariantReserved is reserved for future definition.
+	VariantReserved = 3
+)
+
+// gregorianOffset is the number of 100 nanosecond intervals between
+// 1582-10-15 and 1970-01-01.
+const gregorianOffset int64 = 0x01B21DD213814000
+
+// Uuid is a 128 bit universally unique identifier. The zero value is the nil
+// UUID. Uuids are comparable and can be used as map keys.
+type Uuid struct {
+	b [16]byte
+}
+
+// Nil returns the nil UUID.
+func Nil() Uuid { return Uuid{} }
+
+// FromBytes returns the UUID of 16 bytes, such as a binary column value. It
+// returns [ErrInvalidLength] for any other length.
+func FromBytes(b []byte) (Uuid, error) {
+	var u Uuid
+	if len(b) != 16 {
+		return u, ErrInvalidLength
+	}
+	copy(u.b[:], b)
+
+	return u, nil
+}
+
+// Import reads a UUID the lenient way the PHP library does: a leading
+// "urn:uuid:" is dropped, then every character that is not a hexadecimal digit
+// (hyphens, braces, spaces) is ignored, and exactly 32 digits must remain. Use
+// [Parse] for the strict 8-4-4-4-12 form.
+func Import(s string) (Uuid, error) {
+	if len(s) >= 9 && strings.EqualFold(s[:9], "urn:uuid:") {
+		s = s[9:]
+	}
+	digits := make([]byte, 0, 32)
+	for i := 0; i < len(s); i++ {
+		if isHex(s[i]) {
+			digits = append(digits, s[i])
+		}
+	}
+	if len(digits) != 32 {
+		return Uuid{}, ErrInvalidUuid
+	}
+	var u Uuid
+	if _, err := hex.Decode(u.b[:], digits); err != nil {
+		return Uuid{}, ErrInvalidUuid
+	}
+
+	return u, nil
+}
+
+// Parse reads the canonical 8-4-4-4-12 form, in either case, and nothing else.
+func Parse(s string) (Uuid, error) {
+	if !Validate(s) {
+		return Uuid{}, ErrInvalidUuid
+	}
+	var u Uuid
+	j := 0
+	for i := 0; i < len(s); i++ {
+		if s[i] == '-' {
+			continue
+		}
+		hi, lo := unhex(s[i]), unhex(s[i+1])
+		u.b[j] = hi<<4 | lo
+		j++
+		i++
+	}
+
+	return u, nil
+}
+
+// MustParse is like [Parse] but panics on invalid input. It is meant for
+// constants in tests and initialisation.
+func MustParse(s string) Uuid {
+	u, err := Parse(s)
+	if err != nil {
+		panic(err)
+	}
+
+	return u
+}
+
+// Validate reports whether s is in the canonical 8-4-4-4-12 hexadecimal form,
+// in either case. Like the PHP library it checks the format only, not the
+// version or variant bits. A nil UUID is valid.
+func Validate(s string) bool {
+	if len(s) != 36 {
+		return false
+	}
+	for i := 0; i < 36; i++ {
+		switch i {
+		case 8, 13, 18, 23:
+			if s[i] != '-' {
+				return false
+			}
+		default:
+			if !isHex(s[i]) {
+				return false
+			}
+		}
+	}
+
+	return true
+}
+
+// Compare reports whether a and b are the same UUID. Both are read with
+// [Import], so case, braces and the urn prefix do not matter. Input that is
+// not a UUID never compares equal, not even to other invalid input.
+func Compare(a, b string) bool {
+	ua, errA := Import(a)
+	ub, errB := Import(b)
+
+	return errA == nil && errB == nil && ua == ub
+}
+
+// IsNil reports whether u is the nil UUID.
+func (u Uuid) IsNil() bool { return u == Uuid{} }
+
+// String returns the 8-4-4-4-12 form in lowercase.
+func (u Uuid) String() string {
+	var buf [36]byte
+	hex.Encode(buf[0:8], u.b[0:4])
+	buf[8] = '-'
+	hex.Encode(buf[9:13], u.b[4:6])
+	buf[13] = '-'
+	hex.Encode(buf[14:18], u.b[6:8])
+	buf[18] = '-'
+	hex.Encode(buf[19:23], u.b[8:10])
+	buf[23] = '-'
+	hex.Encode(buf[24:36], u.b[10:16])
+
+	return string(buf[:])
+}
+
+// Hex returns the 32 hexadecimal digits without hyphens.
+func (u Uuid) Hex() string { return hex.EncodeToString(u.b[:]) }
+
+// Bytes returns a copy of the 16 bytes.
+func (u Uuid) Bytes() []byte { return bytes.Clone(u.b[:]) }
+
+// URN returns the form "urn:uuid:" followed by [Uuid.String].
+func (u Uuid) URN() string { return "urn:uuid:" + u.String() }
+
+// UUIDOrdered returns the hexadecimal digits with the time fields in sortable
+// order (time_hi, time_mid, time_low), like the uuid_ordered property of the
+// PHP library and Laravel's ordered UUID.
+func (u Uuid) UUIDOrdered() string {
+	return hex.EncodeToString(u.b[6:8]) + hex.EncodeToString(u.b[4:6]) + hex.EncodeToString(u.b[0:4])
+}
+
+// Version returns the version number, the high nibble of byte 6. For a value
+// that was not generated by this or another UUID library it can be any number
+// from 0 to 15.
+func (u Uuid) Version() int { return int(u.b[6] >> 4) }
+
+// Variant returns 1 for RFC 4122 and RFC 9562 values, 0 for the NCS variant, 2
+// for the Microsoft variant and 3 for the reserved variant, like the PHP
+// library.
+func (u Uuid) Variant() int {
+	switch b := u.b[8]; {
+	case b >= 0xE0:
+		return VariantReserved
+	case b >= 0xC0:
+		return VariantMicrosoft
+	case b >= 0x80:
+		return VariantRFC
+	default:
+		return VariantNCS
+	}
+}
+
+// Time returns the creation time of a version 1, 6 or 7 UUID as seconds since
+// the Unix epoch, with a fraction, like the time property of the PHP library.
+// It returns false for every other version.
+func (u Uuid) Time() (float64, bool) {
+	switch u.Version() {
+	case 1:
+		return float64(u.timeV1()-gregorianOffset) / 1e7, true
+	case 6:
+		return float64(u.timeV6()-gregorianOffset) / 1e7, true
+	case 7:
+		return float64(u.unixMillis()) / 1000, true
+	default:
+		return 0, false
+	}
+}
+
+// Node returns the 6 byte node of a version 1 or 6 UUID as 12 hexadecimal
+// digits. It returns false for every other version.
+func (u Uuid) Node() (string, bool) {
+	switch u.Version() {
+	case 1, 6:
+		return hex.EncodeToString(u.b[10:16]), true
+	default:
+		return "", false
+	}
+}
+
+func (u Uuid) timeV1() int64 {
+	low := int64(u.b[0])<<24 | int64(u.b[1])<<16 | int64(u.b[2])<<8 | int64(u.b[3])
+	mid := int64(u.b[4])<<8 | int64(u.b[5])
+	high := (int64(u.b[6])&0x0F)<<8 | int64(u.b[7])
+
+	return high<<48 | mid<<32 | low
+}
+
+func (u Uuid) timeV6() int64 {
+	high := int64(u.b[0])<<24 | int64(u.b[1])<<16 | int64(u.b[2])<<8 | int64(u.b[3])
+	mid := int64(u.b[4])<<8 | int64(u.b[5])
+	low := (int64(u.b[6])&0x0F)<<8 | int64(u.b[7])
+
+	return high<<28 | mid<<12 | low
+}
+
+func (u Uuid) unixMillis() int64 {
+	var ms int64
+	for i := 0; i < 6; i++ {
+		ms = ms<<8 | int64(u.b[i])
+	}
+
+	return ms
+}
+
+func isHex(c byte) bool {
+	return c >= '0' && c <= '9' || c >= 'a' && c <= 'f' || c >= 'A' && c <= 'F'
+}
+
+func unhex(c byte) byte {
+	switch {
+	case c <= '9':
+		return c - '0'
+	case c <= 'F':
+		return c - 'A' + 10
+	default:
+		return c - 'a' + 10
+	}
+}
