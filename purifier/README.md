@@ -71,13 +71,13 @@ strict := comment.RemoveTags("a")
 
 Everything is configurable on `Profile`: `Tags`, `AddTags`, `RemoveTags`, `Attributes(tag, ...)` (`"*"` or
 `purifier.AnyTag` for every tag), `AddAttributes`, `Classes(tag, ...)`, `URLSchemes`, `StyleProperties`, `NoFollow`,
-`NoReferrer`, `Target` (`TargetStrip`, `TargetKeep`, `TargetBlank`), `Mode` (`ModeStrip`, `ModeEscape`),
+`NoReferrer`, `ExternalLinkRel`, `InternalHosts`, `KeepRel`, `Target` (`TargetStrip`, `TargetKeep`, `TargetBlank`), `Mode` (`ModeStrip`, `ModeEscape`),
 `AllowRelativeURLs`, `KeepComments`, `IDPrefix` and `MaxLength`. `WithProfileTransform` applies a change to every
 profile at once, handy for settings such as `NoFollow` or a length limit.
 
 What can never be allowed, whatever the profile says: `script`, `style`, `iframe`, `object`, `embed`, `svg`, `math`,
-`template` and similar containers, `on*` attributes, `srcdoc`, `rel` (links get it from the profile, never from the
-input), URL attributes that the underlying sanitizer does not check (`action`, `formaction`, `poster`, `srcset` and
+`template` and similar containers, `on*` attributes, `srcdoc`, `rel` (links get it from the profile; only the tokens
+you list with `KeepRel` are taken from the input), URL attributes that the underlying sanitizer does not check (`action`, `formaction`, `poster`, `srcset` and
 similar), and the `javascript:` and `vbscript:` schemes. `data:` URLs are removed unless you add `data` to
 `URLSchemes`, which applies to links as well as images, so only do it for a profile that never renders links from
 untrusted authors. `href`, `src` and `cite` are only honoured on the tags whose URLs are checked.
@@ -106,6 +106,60 @@ absolute link.
 entity, the open tags are closed again and the result never exceeds `n`.
 
 The output is always well nested: an unclosed tag is closed, a stray end tag is dropped.
+
+### Link rel
+
+By default every link gets `rel="noreferrer"` and any `rel` the author wrote is removed. Two settings change that.
+Both are off in every preset, so the default output does not change.
+
+```go
+// Only links that leave the site get rel="noopener".
+site := purifier.Standard().
+	ExternalLinkRel("noopener").
+	InternalHosts("example.com", "www.example.com")
+
+// Keep what the author wrote, if it is on the list.
+ugc := purifier.Comment().KeepRel("nofollow", "ugc", "sponsored")
+
+s, _ := site.Build()
+s.Clean(`<a href="https://other.test/">a</a><a href="//WWW.Example.com/b">b</a><a href="/c">c</a>`)
+// <a href="https://other.test/" rel="noopener">a</a><a href="//WWW.Example.com/b">b</a><a href="/c">c</a>
+```
+
+**Internal or external** (`ExternalLinkRel`). A link is internal when its `href` is relative (`/a`, `a/b`, `../x`,
+`?q=1`, `#top`, or empty), when it is a `mailto:` or `tel:` link (they open no page, so there is no opener or referrer
+to protect), or when it is an absolute `http`, `https`, `ftp`, `ws` or `wss` URL, or `//host/path`, whose host is in
+`InternalHosts`. Hosts are compared exactly, without case, port, user info or a trailing dot; there are no wildcards, so
+list `www.example.com` as well as `example.com`. Everything else is external: other hosts, look-alikes such as
+`example.com.evil.test`, schemes without a host such as `data:`, and anything that cannot be classified with certainty.
+A link without an `href` (or whose `href` the profile removed) gets no external value.
+
+The `href` is read the way a browser reads it, not with `net/url`: leading and trailing control characters and spaces
+and every tab and newline are removed, a backslash counts as a slash (`https:\\host`), extra slashes before the host
+are skipped, and the host ends at the first `/`, `\`, `?` or `#`, so `https://example.com\@evil.test` is `example.com`
+and `https://example.com@evil.test` is `evil.test`. When the browser's reading depends on the page the link is on
+(`https:example.com`, `https:/example.com`), the link counts as external. That is the safe side: a wrong guess only ever
+adds a `rel`.
+
+Internationalized host names are compared as written (`Bücher.example` and `xn--bcher-kva.example` are two entries);
+only ASCII letters are case-folded.
+
+**With the rest of the profile.** `ExternalLinkRel` replaces the profile's rel for every link: while it is set,
+`NoReferrer` (and its default) is not applied to any link, so there is nothing to switch off. `NoFollow(true)` still
+adds `nofollow` to every link, and a link that ends up with `target="_blank"` always gets `noopener`, internal or not
+(also a link without an `href`). An empty value turns the feature off again. The order is the external value, then
+`nofollow`, then `noopener`, then kept tokens.
+
+**Kept tokens** (`KeepRel`). The author's `rel` is split at ASCII whitespace and compared without case. Listed tokens
+are kept, written in lowercase after the profile's own value, without duplicates. Unlisted tokens are dropped, and so is
+anything not separated by ASCII whitespace (`nofollow,ugc` or a no-break space make one unknown token). If nothing is
+left and the profile adds nothing, no `rel` attribute is written. `rel` is only kept on `a`. A link that only has a
+`rel` is still dropped, like any link without an `href` or other allowed attribute. Keeping tokens never lets anything
+else through: tags, attributes and URL schemes are still checked by the profile. List only tokens you trust authors
+with; `opener` is the one that weakens a link. The two settings combine, for example `noopener nofollow ugc`.
+
+Profiles registered in code, including with the Laravel Go adapter's `Config.AddProfile`, use these methods like any
+other; there are no environment variables for them, because the host list belongs with the profile.
 
 ### Bytes, slices, maps, JSON and structs
 

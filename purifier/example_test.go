@@ -63,3 +63,20 @@ func ExamplePurifier_CleanStruct() {
 	fmt.Println(c.Author, c.Body)
 	// Output: Ada <i>nice</i>
 }
+
+func ExampleProfile_ExternalLinkRel() {
+	profile := purifier.Standard().
+		ExternalLinkRel("noopener").
+		InternalHosts("example.com", "www.example.com")
+	s, _ := profile.Build()
+
+	fmt.Println(s.Clean(`<a href="https://other.test/">a</a> <a href="//WWW.Example.com/b">b</a> <a href="/c">c</a>`))
+	// Output: <a href="https://other.test/" rel="noopener">a</a> <a href="//WWW.Example.com/b">b</a> <a href="/c">c</a>
+}
+
+func ExampleProfile_KeepRel() {
+	s, _ := purifier.Comment().KeepRel("nofollow", "ugc", "sponsored").Build()
+
+	fmt.Println(s.Clean(`<a href="https://a.test" rel="UGC me">a</a>`))
+	// Output: <a href="https://a.test" rel="nofollow noreferrer ugc">a</a>
+}

@@ -17,8 +17,8 @@ const AnyTag = "*"
 //
 // Some things are never allowed, whatever the profile says: the tags script,
 // style, iframe, object, embed, svg, math, template and similar containers,
-// on* event attributes, srcdoc, rel (it is set by the profile, never taken
-// from the input), URL attributes the sanitizer does not check (action,
+// on* event attributes, srcdoc, rel (it is set by the profile; only the tokens
+// listed with [Profile.KeepRel] are taken from the input), URL attributes the sanitizer does not check (action,
 // formaction, poster, srcset and similar), and the javascript: and vbscript:
 // URL schemes. data: URLs are removed unless "data" is added with
 // [Profile.URLSchemes], which applies to links as well as images.
@@ -30,6 +30,9 @@ type Profile struct {
 	styleProperties []string
 	noFollow        bool
 	keepReferrer    bool
+	externalRel     string
+	internalHosts   []string
+	keepRel         []string
 	target          Target
 	mode            Mode
 	denyRelative    bool
@@ -133,6 +136,8 @@ func (p Profile) clone() Profile {
 	p.tags = slices.Clone(p.tags)
 	p.urlSchemes = slices.Clone(p.urlSchemes)
 	p.styleProperties = slices.Clone(p.styleProperties)
+	p.internalHosts = slices.Clone(p.internalHosts)
+	p.keepRel = slices.Clone(p.keepRel)
 	p.attributes = cloneLists(p.attributes)
 	p.classes = cloneLists(p.classes)
 
@@ -262,6 +267,66 @@ func (p Profile) NoFollow(on bool) Profile {
 // new tab never gets a handle on the opener.
 func (p Profile) NoReferrer(on bool) Profile {
 	p.keepReferrer = !on
+
+	return p
+}
+
+// ExternalLinkRel sets the rel value for external links only, such as
+// "noopener". Internal links get none from the profile. An empty value (the
+// default) turns the feature off.
+//
+// A link is internal when its href is relative (/a, a/b, ../x, ?q, #top or
+// empty), when it is a mailto: or tel: link, or when it is an absolute http,
+// https, ftp, ws or wss URL, or //host/path, whose host is listed with
+// [Profile.InternalHosts]. Every other link is external: other hosts,
+// look-alikes such as example.com.evil.test, schemes without a host and any
+// href that cannot be classified with certainty. A link without an href, or
+// whose href the profile removed, gets no external value.
+//
+// While it is set, the profile's rel for every link is replaced: NoReferrer
+// (including its default) is not applied. [Profile.NoFollow] still adds
+// nofollow to every link, and a link that ends up with target="_blank" always
+// gets noopener, internal or not.
+func (p Profile) ExternalLinkRel(rel string) Profile {
+	p.externalRel = strings.Join(relTokens(rel), " ")
+
+	return p
+}
+
+// InternalHosts sets the hosts that count as internal for
+// [Profile.ExternalLinkRel], such as "example.com" and "www.example.com". It
+// replaces the list. An entry may also be a URL. Hosts are compared exactly,
+// without case, port, user info or a trailing dot; there are no wildcards, so
+// list www.example.com as well as example.com. Internationalized names are
+// compared as written, so list the form your links use (or both forms).
+// Entries that are not a usable host are ignored. Without ExternalLinkRel the
+// list has no effect.
+func (p Profile) InternalHosts(hosts ...string) Profile {
+	p.internalHosts = normalizeHostEntries(hosts)
+
+	return p
+}
+
+// KeepRel keeps these tokens of an author's rel attribute on links, such as
+// "nofollow", "ugc" and "sponsored". It replaces the list; an empty list (the
+// default) removes every author rel.
+//
+// The author's value is split at ASCII whitespace and compared without case.
+// Tokens that are not listed are dropped, and so is anything that is not
+// separated by ASCII whitespace ("a,b" is one token). Kept tokens are written
+// in lowercase after the profile's own value, without duplicates; when nothing
+// is left and the profile adds nothing, no rel attribute is written. rel is
+// only kept on a, and nothing else about a link is let through: tags,
+// attributes and URL schemes are still checked by the profile, and
+// target="_blank" still gets noopener. List only tokens you trust authors
+// with; "opener" is the one that weakens a link.
+func (p Profile) KeepRel(tokens ...string) Profile {
+	var list []string
+	for _, token := range tokens {
+		list = append(list, relTokens(token)...)
+	}
+	slices.Sort(list)
+	p.keepRel = slices.Compact(list)
 
 	return p
 }

@@ -20,6 +20,7 @@ type Sanitizer struct {
 	classes   map[string]map[string]struct{}
 	idPrefix  string
 	maxLength int
+	rel       *relRules
 }
 
 // blockedTag reports tags that no profile can allow.
@@ -146,11 +147,25 @@ func newSanitizer(p Profile) (*Sanitizer, error) {
 	if p.keepComments {
 		policy.AllowComments()
 	}
-	if p.noFollow {
-		policy.RequireNoFollowOnLinks(true)
+	// Per-link rel rules replace bluemonday's rel handling; they are applied
+	// to the sanitized output in rewriteTag, see rel.go.
+	if _, ok := s.tags["a"]; ok {
+		s.rel = newRelRules(p)
 	}
-	if !p.keepReferrer || p.target != TargetStrip {
-		policy.RequireNoReferrerOnLinks(true)
+	switch {
+	case s.rel != nil:
+		if len(s.rel.keep) > 0 {
+			// The value is only read by rewriteTag, which replaces it with
+			// the allowed tokens; it never reaches the output as written.
+			policy.AllowAttrs("rel").OnElements("a")
+		}
+	default:
+		if p.noFollow {
+			policy.RequireNoFollowOnLinks(true)
+		}
+		if !p.keepReferrer || p.target != TargetStrip {
+			policy.RequireNoReferrerOnLinks(true)
+		}
 	}
 
 	// Class lists: a tag's own list wins over the list for every tag.
@@ -389,7 +404,13 @@ func prefixRunes(text string, n int) string {
 func (s *Sanitizer) normalize(markup string) string {
 	var out strings.Builder
 	out.Grow(len(markup) + 16)
-	var stack []string
+	// hidden marks an element whose start tag was left out, so its end tag is
+	// left out too.
+	type element struct {
+		name   string
+		hidden bool
+	}
+	var stack []element
 	open := map[string]int{}
 
 	for markup != "" {
@@ -431,9 +452,11 @@ func (s *Sanitizer) normalize(markup string) string {
 			for {
 				top := stack[len(stack)-1]
 				stack = stack[:len(stack)-1]
-				open[top]--
-				out.WriteString("</" + top + ">")
-				if top == name {
+				open[top.name]--
+				if !top.hidden {
+					out.WriteString("</" + top.name + ">")
+				}
+				if top.name == name {
 					break
 				}
 			}
@@ -445,15 +468,20 @@ func (s *Sanitizer) normalize(markup string) string {
 		if name == "" {
 			continue
 		}
-		out.WriteString(s.rewriteTag(name, tag))
+		rewritten, hidden := s.rewriteTag(name, tag)
+		if !hidden {
+			out.WriteString(rewritten)
+		}
 		if !voidTag(name) && !strings.HasSuffix(tag, "/>") {
-			stack = append(stack, name)
+			stack = append(stack, element{name, hidden})
 			open[name]++
 		}
 	}
 
 	for i := len(stack) - 1; i >= 0; i-- {
-		out.WriteString("</" + stack[i] + ">")
+		if !stack[i].hidden {
+			out.WriteString("</" + stack[i].name + ">")
+		}
 	}
 
 	return out.String()
@@ -481,10 +509,18 @@ func voidTag(name string) bool {
 	return false
 }
 
-// rewriteTag rewrites one start tag such as `<p class="a b" id="x">`.
-func (s *Sanitizer) rewriteTag(name, tag string) string {
+// rewriteTag rewrites one start tag such as `<p class="a b" id="x">`. It
+// reports hidden for a link that has no attribute but a kept rel: the
+// underlying sanitizer drops a link without attributes, and kept rel tokens
+// must not make one survive.
+func (s *Sanitizer) rewriteTag(name, tag string) (rewritten string, hidden bool) {
 	nameEnd := 1 + len(name)
 	allowedClasses, restricted := s.classes[name]
+
+	link := s.rel != nil && (name == "a" || name == "area")
+	var attrs linkAttributes
+	tail := ""
+	others := 0
 
 	var out strings.Builder
 	out.WriteString(tag[:nameEnd])
@@ -498,7 +534,7 @@ func (s *Sanitizer) rewriteTag(name, tag string) string {
 		space := rest[:skip]
 		rest = rest[skip:]
 		if rest == "" || rest[0] == '>' || rest[0] == '/' {
-			out.WriteString(rest)
+			tail = rest
 
 			break
 		}
@@ -511,6 +547,13 @@ func (s *Sanitizer) rewriteTag(name, tag string) string {
 		rest = rest[keyEnd:]
 
 		if !strings.HasPrefix(rest, `="`) {
+			if link {
+				attrs.note(key, "")
+				if key == "rel" {
+					continue
+				}
+				others++
+			}
 			out.WriteString(space + key)
 
 			continue
@@ -519,12 +562,20 @@ func (s *Sanitizer) rewriteTag(name, tag string) string {
 		if valueEnd < 0 {
 			out.WriteString(space + key + rest)
 
-			break
+			return out.String(), false
 		}
 		value := rest[2 : 2+valueEnd]
 		rest = rest[2+valueEnd+1:]
+		if link {
+			attrs.note(key, html.UnescapeString(value))
+			if key != "rel" {
+				others++
+			}
+		}
 
 		switch {
+		case link && key == "rel":
+			// Written once, after the other attributes, from the rules.
 		case key == "class" && restricted:
 			var kept []string
 			for _, class := range strings.Fields(html.UnescapeString(value)) {
@@ -546,5 +597,15 @@ func (s *Sanitizer) rewriteTag(name, tag string) string {
 		}
 	}
 
-	return out.String()
+	if link {
+		if name == "a" && others == 0 {
+			return "", true
+		}
+		if rel := s.rel.value(attrs); rel != "" {
+			out.WriteString(` rel="` + html.EscapeString(rel) + `"`)
+		}
+	}
+	out.WriteString(tail)
+
+	return out.String(), false
 }
