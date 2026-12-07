@@ -8,6 +8,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"net/url"
+	"slices"
 	"strings"
 	"sync"
 	"testing"
@@ -152,6 +153,8 @@ func app(t *testing.T, vars map[string]string, configure ...func(*captcha.Config
 					Middleware(captcha.Require{})
 				route.Post("/contact-login", func(r *web.Request) *web.Response { return web.JSON("sent") }).
 					Middleware(captcha.Require{Action: "login", MinScore: 0.2, Hostname: "example.com"})
+				route.Post("/contact-hosts", func(r *web.Request) *web.Response { return web.JSON("sent") }).
+					Middleware(captcha.Require{Hostnames: []string{"example.com", "shop.test"}})
 				route.Get("/form", func(r *web.Request) *web.Response { return web.View("form", nil) })
 				route.Get("/plain", func(r *web.Request) *web.Response { return web.View("plain", nil) })
 				route.Get("/ip", func(r *web.Request) *web.Response { return web.JSON(captcha.ClientIP(r)) })
@@ -179,6 +182,86 @@ func TestRegisterReadsTheEnvironment(t *testing.T) {
 		cfg.Language != "tr" || cfg.Theme != "dark" || cfg.Size != "compact" || cfg.VerifyURL != f.URL+"/siteverify" {
 		t.Errorf("config = %v (%+v)", cfg, cfg)
 	}
+}
+
+func TestRegisterReadsTheHostnameList(t *testing.T) {
+	tests := []struct {
+		name string
+		vars map[string]string
+		want []string
+	}{
+		{"unset", nil, nil},
+		{"list with spaces and blanks", map[string]string{"CAPTCHA_HOSTNAMES": " a.test, ,b.test ,"}, []string{"a.test", "b.test"}},
+		{"single", map[string]string{"CAPTCHA_HOSTNAMES": "a.test"}, []string{"a.test"}},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			client := app(t, env(newProvider(t), tt.vars))
+
+			if got := captcha.From(client.Context()).Config().Hostnames; !slices.Equal(got, tt.want) {
+				t.Errorf("Hostnames = %q, want %q", got, tt.want)
+			}
+		})
+	}
+}
+
+func TestHostnameAllowListFromTheEnvironment(t *testing.T) {
+	// The fake provider's "good" token was solved on example.com.
+	tests := []struct {
+		name string
+		vars map[string]string
+		want int
+	}{
+		{"in the list", map[string]string{"CAPTCHA_HOSTNAMES": "shop.test, Example.com."}, 200},
+		{"not in the list", map[string]string{"CAPTCHA_HOSTNAMES": "shop.test,other.test"}, 422},
+		{"look-alike host", map[string]string{"CAPTCHA_HOSTNAMES": "notexample.com"}, 422},
+		{"single and list combine", map[string]string{"CAPTCHA_HOSTNAME": "shop.test", "CAPTCHA_HOSTNAMES": "example.com"}, 200},
+		{"single alone still works", map[string]string{"CAPTCHA_HOSTNAME": "shop.test"}, 422},
+		{"no list: no check", nil, 200},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			client := app(t, env(newProvider(t), tt.vars))
+
+			if res := postLogin(client, "good"); res.Status != tt.want {
+				t.Errorf("status = %d, want %d (body %s)", res.Status, tt.want, res.Body)
+			}
+		})
+	}
+}
+
+func TestRequireHostnamesOverrideTheEnvironment(t *testing.T) {
+	f := newProvider(t)
+	client := app(t, env(f, map[string]string{"CAPTCHA_HOSTNAMES": "other.test"}))
+
+	// Configured list rejects example.com, the route's own list accepts it.
+	postLogin(client, "good").AssertUnprocessable()
+	client.PostJSON("/contact-hosts", map[string]string{"cf-turnstile-response": "good"}).AssertOK()
+
+	f.mu.Lock()
+	f.override = func(string) (int, string) { return 200, `{"success":true,"hostname":"evil.test"}` }
+	f.mu.Unlock()
+	client.PostJSON("/contact-hosts", map[string]string{"cf-turnstile-response": "other"}).AssertUnprocessable()
+}
+
+func TestOnlyHTTP200IsASuccessfulAnswer(t *testing.T) {
+	f := newProvider(t)
+	client := app(t, env(f, nil))
+
+	postLogin(client, "good").AssertOK()
+
+	f.mu.Lock()
+	f.override = func(string) (int, string) { return 201, `{"success":true,"hostname":"example.com"}` }
+	f.mu.Unlock()
+	res := postLogin(client, "created")
+	if res.Status < 500 {
+		t.Errorf("status = %d, want a server error for a non-200 success (body %s)", res.Status, res.Body)
+	}
+
+	f.mu.Lock()
+	f.override = func(string) (int, string) { return 200, `{"success":true,"hostname":"example.com"}` }
+	f.mu.Unlock()
+	postLogin(client, "ok").AssertOK()
 }
 
 func TestRegisterDefaults(t *testing.T) {

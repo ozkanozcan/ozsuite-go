@@ -45,8 +45,12 @@ type Rule struct {
 	// CAPTCHA_SCORE_THRESHOLD. Zero means the configured threshold.
 	MinScore float64
 	// Hostname is the hostname the token must have been solved on, instead of
-	// CAPTCHA_HOSTNAME.
+	// CAPTCHA_HOSTNAME and CAPTCHA_HOSTNAMES.
 	Hostname string
+	// Hostnames are the hostnames the token may have been solved on, instead
+	// of CAPTCHA_HOSTNAME and CAPTCHA_HOSTNAMES. Adds to Hostname when both
+	// are set.
+	Hostnames []string
 }
 
 // Implicit makes the rule run on a missing, blank or null field too.
@@ -54,7 +58,7 @@ func (Rule) Implicit() bool { return true }
 
 // Validate implements validation.Rule.
 func (r Rule) Validate(ctx context.Context, field validation.Field) error {
-	_, err := From(ctx).Check(ctx, Check{Token: field.String(), RemoteIP: ClientIP(ctx), Action: r.Action, MinScore: r.MinScore, Hostname: r.Hostname})
+	_, err := From(ctx).Check(ctx, Check{Token: field.String(), RemoteIP: ClientIP(ctx), Action: r.Action, MinScore: r.MinScore, Hostname: r.Hostname, Hostnames: r.Hostnames})
 	if err == nil {
 		return nil
 	}

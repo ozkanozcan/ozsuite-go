@@ -207,6 +207,7 @@ func configFromEnv(env *config.Env) Config {
 			ScoreThreshold: env.Value("CAPTCHA_SCORE_THRESHOLD", core.DefaultScoreThreshold, parseFloat),
 			ExpectedAction: env.String("CAPTCHA_EXPECTED_ACTION", ""),
 			Hostname:       env.String("CAPTCHA_HOSTNAME", ""),
+			Hostnames:      env.List("CAPTCHA_HOSTNAMES"),
 			OmitRemoteIP:   !env.Bool("CAPTCHA_SEND_IP", true),
 			VerifyURL:      env.String("CAPTCHA_VERIFY_URL", ""),
 			Timeout:        time.Duration(env.Int("CAPTCHA_TIMEOUT", int(core.DefaultTimeout/time.Second))) * time.Second,

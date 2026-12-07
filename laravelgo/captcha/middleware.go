@@ -29,6 +29,10 @@ type Require struct {
 	MinScore float64
 	// Hostname is the hostname the token must have been solved on.
 	Hostname string
+	// Hostnames are the hostnames the token may have been solved on, instead
+	// of CAPTCHA_HOSTNAME and CAPTCHA_HOSTNAMES. Adds to Hostname when both
+	// are set.
+	Hostnames []string
 }
 
 // tokenInput lists the body fields the middleware looks at.
@@ -61,7 +65,7 @@ func (m Require) Handle(r *web.Request, next web.Next) *web.Response {
 		}
 	}
 
-	_, err := client.Check(r, Check{Token: token, RemoteIP: r.IP(), Action: m.Action, MinScore: m.MinScore, Hostname: m.Hostname})
+	_, err := client.Check(r, Check{Token: token, RemoteIP: r.IP(), Action: m.Action, MinScore: m.MinScore, Hostname: m.Hostname, Hostnames: m.Hostnames})
 	switch {
 	case err == nil:
 		return next(r)

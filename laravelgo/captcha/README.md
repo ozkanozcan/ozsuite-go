@@ -49,7 +49,8 @@ refuses to start, when `CAPTCHA_SECRET` is missing, `CAPTCHA_DRIVER` is unknown 
 | `CAPTCHA_SECRET` | none | Secret key for verification. Required. Never logged. |
 | `CAPTCHA_SCORE_THRESHOLD` | `0.5` | Minimum reCAPTCHA v3 score. |
 | `CAPTCHA_EXPECTED_ACTION` | none | Action every token must carry (v3, Turnstile). |
-| `CAPTCHA_HOSTNAME` | none | Hostname every token must have been solved on. |
+| `CAPTCHA_HOSTNAME` | none | Hostname a token must have been solved on. |
+| `CAPTCHA_HOSTNAMES` | none | Comma separated allow list of hostnames (`example.com,www.example.com`). Combines with `CAPTCHA_HOSTNAME`; the answer's hostname must match one of them (case and a trailing dot ignored). Unset means no hostname check. |
 | `CAPTCHA_SEND_IP` | `true` | Send the visitor's IP (`remoteip`). |
 | `CAPTCHA_VERIFY_URL` | provider default | Siteverify override (proxy, Turnstile China endpoint, tests). |
 | `CAPTCHA_TIMEOUT` | `10` | Request timeout in seconds. |
@@ -76,7 +77,7 @@ func (f *Login) Rules() validation.Rules {
 }
 ```
 
-Fields: `Action`, `MinScore`, `Hostname` override the configured expectations for that field. The rule also runs on a
+Fields: `Action`, `MinScore`, `Hostname`, `Hostnames` override the configured expectations for that field. The rule also runs on a
 missing token, so `rule.Required` is optional. A failed check is a field error (422) with `captcha.FailureMessage`;
 replace it with `rule.Message(captcha.Rule{}, "...")`. A broken setup (wrong secret, provider down, timeout) is returned
 as a `*web.Error` with status 500 or 503 instead of blaming the visitor.

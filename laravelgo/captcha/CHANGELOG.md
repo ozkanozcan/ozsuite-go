@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.2.1 - Hostname allow list, HTTP 200 only
+
+- `CAPTCHA_HOSTNAMES`: comma separated hostname allow list (combines with `CAPTCHA_HOSTNAME`), and `Hostnames` fields
+  on `captcha.Rule` and `captcha.Require` that replace the configured hostnames per field or route.
+- Behavior change from the core: a siteverify answer other than HTTP 200 with `"success":true` is now an invalid
+  response (a 500/503 for the app, not a 422 for the visitor).
+- Requires the core module v0.2.1 (the `require` line is moved to it when the core is tagged).
+
 ## v0.2.0 - Image captcha
 
 - `captcha.NewImage()` package, the counterpart of `mews/captcha`: routes `GET /captcha/{config}` (session) and
