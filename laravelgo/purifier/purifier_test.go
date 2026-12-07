@@ -98,6 +98,35 @@ func TestConfigureFunctionsRunAfterTheEnvironment(t *testing.T) {
 	}
 }
 
+func TestProfilesFromCodeCanUseTheLinkRelOptions(t *testing.T) {
+	t.Parallel()
+
+	// The profile is core's type, so its rel builders are available as they
+	// are: there is nothing to add to the adapter or to the environment.
+	client := app(t, nil, laravel.Options{}, func(cfg *purifier.Config) {
+		cfg.AddProfile("site", purifier.Standard().
+			ExternalLinkRel("noopener").
+			InternalHosts("example.com", "www.example.com").
+			KeepRel("nofollow", "ugc", "sponsored"))
+		cfg.Profile = "site"
+	})
+	ctx := client.Context()
+
+	html := `<a href="https://other.test/" rel="UGC me" onclick="x()">a</a>` +
+		`<a href="https://WWW.example.com/b" rel="sponsored">b</a><a href="/c">c</a><a href="javascript:x()" rel="ugc">d</a>`
+	want := `<a href="https://other.test/" rel="noopener ugc">a</a>` +
+		`<a href="https://WWW.example.com/b" rel="sponsored">b</a><a href="/c">c</a>d`
+
+	if got := purifier.Clean(ctx, html); got != want {
+		t.Errorf("got  %s\nwant %s", got, want)
+	}
+	// Presets and the other profiles are untouched.
+	got, err := purifier.CleanWith(ctx, `<a href="https://a.test" rel="ugc">x</a>`, "default")
+	if err != nil || got != `<a href="https://a.test" rel="noreferrer">x</a>` {
+		t.Errorf("default = %q, %v", got, err)
+	}
+}
+
 func TestConfigureCanReplaceAPreset(t *testing.T) {
 	t.Parallel()
 

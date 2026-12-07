@@ -47,6 +47,27 @@ purifier.New(func(cfg *purifier.Config) {
 })
 ```
 
+### Link rel
+
+`purifier.Profile` is the core type, so its link `rel` settings work in `AddProfile` like any other: a `rel` value for
+external links only, and author `rel` tokens that survive an allow list. They are profile data, so there are no
+environment variables for them. Read the host list from your own config if it differs per deployment.
+
+```go
+purifier.New(func(cfg *purifier.Config) {
+	cfg.AddProfile("blog", purifier.RichText().
+		ExternalLinkRel("noopener").
+		InternalHosts("example.com", "www.example.com").
+		KeepRel("nofollow", "ugc", "sponsored"))
+	cfg.Profile = "blog"
+})
+```
+
+With this profile `<a href="https://other.test/" rel="UGC me">` becomes `rel="noopener ugc"`, while links to
+`example.com`, relative links, `mailto:` and `tel:` links get no `rel` from the profile. `PURIFIER_NOFOLLOW` still adds
+`nofollow` to every link, and a link with `target="_blank"` always gets `noopener`. The core README has the rules
+(what is internal, how the `href` is read, the order of the tokens). These methods need core `v0.1.1`.
+
 ## Configuration
 
 Put the settings in `.env` (see [.env.example](.env.example)). `Register` returns an error, so the application refuses

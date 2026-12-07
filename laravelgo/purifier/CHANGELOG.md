@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.1.1 - Link rel per link kind
+
+- Profiles registered with `Config.AddProfile` can use the new link `rel` settings of the core `v0.1.1`:
+  `ExternalLinkRel` with `InternalHosts` (a `rel` for external links only) and `KeepRel` (author `rel` tokens that are
+  on an allow list). No new environment variables and no API change in this module; it needs core `v0.1.1`.
+
 ## v0.1.0 - Initial release
 
 - `Package` with `New(configure ...func(*Config))` and `Register`: reads `PURIFIER_PROFILE`, `PURIFIER_MODE`,

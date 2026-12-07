@@ -49,8 +49,8 @@ github.com/microcosm-cc/bluemonday v1.0.27 h1:MpEUotklkwCSLeH+Qdx1VJgNqLlpY2KXwX
 github.com/microcosm-cc/bluemonday v1.0.27/go.mod h1:jFi9vgW+H7c3V0lb6nR74Ib/DIB5OBs92Dimizgw2cA=
 github.com/ncruces/go-strftime v1.1.0 h1:vtPmPWMkb539RGV9WpWT9EwJGvrOCKvMNI4obWL47Hk=
 github.com/ncruces/go-strftime v1.1.0/go.mod h1:yVaq7iwCN09vHRrKBrrflXT0M9tTMG2KmZ9Fj7xeG/g=
-github.com/ozkanozcan/ozsuite-go/purifier v0.1.0 h1:xcNVZxs/HXh1lGnCktH9Y2hV8hVpBTqOnKgcvRt+1aE=
-github.com/ozkanozcan/ozsuite-go/purifier v0.1.0/go.mod h1:5onxbeFeCxH+jR5uhhV3VqyiBP6FdVtoIS3pNy6Ky+E=
+github.com/ozkanozcan/ozsuite-go/purifier v0.1.1 h1:+dUa7cIatkK1dnzw4PFJOPKYfKGuHHMQBPlfQISWEyE=
+github.com/ozkanozcan/ozsuite-go/purifier v0.1.1/go.mod h1:5onxbeFeCxH+jR5uhhV3VqyiBP6FdVtoIS3pNy6Ky+E=
 github.com/redis/go-redis/v9 v9.23.0 h1:/TTVdJa8BRNsybwwGGnmiYktHNlUXtbOQxlWpHBPL3s=
 github.com/redis/go-redis/v9 v9.23.0/go.mod h1:EWP2UUk+XDaI1s5nQB5mablZN6vccXlmBQTyfnF87D0=
 github.com/remyoudompheng/bigfft v0.0.0-20230129092748-24d4a6f8daec h1:W09IVJc94icq4NjY3clb7Lk8O1qJ8BdBEF8z0ibU0rE=

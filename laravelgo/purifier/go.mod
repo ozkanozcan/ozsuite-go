@@ -3,7 +3,7 @@ module github.com/ozkanozcan/ozsuite-go/laravelgo/purifier
 go 1.27
 
 require (
-	github.com/ozkanozcan/ozsuite-go/purifier v0.1.0
+	github.com/ozkanozcan/ozsuite-go/purifier v0.1.1
 	go.laravel.com v0.1.0
 )
 
