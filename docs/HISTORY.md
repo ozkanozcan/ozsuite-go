@@ -17,3 +17,5 @@
 - 2026-12-03 - Üçüncü parti v0.1.0: qrcode, purifier, barcode, geoip (olgun kütüphane
   üzerine), holidays (saf Go). TR 2025-2026 tatilleri ve 15 XSS girdisi ayrıca sınandı.
   12 adaptörün hepsi boş bir projede GOWORK=off ile birlikte derlendi.
+
+- 2026-12-07: captcha v0.2.1 (hostname izin listesi, yalnızca HTTP 200), purifier v0.1.1 (dış linke özel rel, KeepRel), telegram v0.2.1 (webhook yanıt seçenekleri, RequestRaw, adaptörde WebhookHandler) çekirdek + adaptör olarak yayınlandı; Rust crate sürümleriyle (0.3.2, 0.1.3, 0.2.2) aynı davranış. Doğrulama: gofmt, vet, test (çekirdek + adaptör, GOWORK=off); ozsuite-go-demo ve ozsuite-demo yeni sürümlerle canlıda.
