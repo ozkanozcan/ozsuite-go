@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.2.1
+
+Requires core `telegram` v0.2.1 (the `require` line is raised when the core is tagged). Additive; defaults are unchanged.
+
+### Added
+- `telegram.WebhookHandler(fn, opts...)`, `Webhook` as a standard `http.Handler` for `route.Handle("POST /telegram/webhook", ...)`. Laravel Go does not parse the body of such a route, so the secret token is checked before the body is read. A route registered with `route.Post` has its JSON body parsed by the framework first, so a body that is not JSON gets the framework's `400` before the secret is looked at; `Webhook` documents this.
+- Re-exports of the core v0.2.1 webhook options `WithInvalidSecretStatus`, `WithInvalidSecretJSON`, `WithOKJSON`, `WithAcknowledgeFailures` and `WithWebhookLogger`; `Webhook` and `WebhookHandler` accept them. `Client.RequestRaw` is available through `telegram.From(ctx)`, with the types `APIResponse` and `ResponseParameters`.
+
 ## v0.2.0
 
 ### Added

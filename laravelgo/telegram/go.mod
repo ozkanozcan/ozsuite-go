@@ -3,7 +3,7 @@ module github.com/ozkanozcan/ozsuite-go/laravelgo/telegram
 go 1.27
 
 require (
-	github.com/ozkanozcan/ozsuite-go/telegram v0.2.0
+	github.com/ozkanozcan/ozsuite-go/telegram v0.2.1
 	go.laravel.com v0.1.0
 )
 

@@ -20,6 +20,7 @@ import (
 	"errors"
 	"fmt"
 	"log/slog"
+	"net/http"
 	"strings"
 	"sync/atomic"
 	"time"
@@ -85,6 +86,10 @@ type (
 	CallbackAnswer = core.CallbackAnswer
 	// WebhookOption customizes Webhook.
 	WebhookOption = core.WebhookOption
+	// APIResponse is the whole Bot API answer returned by Client.RequestRaw.
+	APIResponse = core.APIResponse
+	// ResponseParameters is the parameters object of a failed Bot API answer.
+	ResponseParameters = core.ResponseParameters
 )
 
 // Update kinds.
@@ -125,6 +130,16 @@ var (
 	CallbackButton = core.CallbackButton
 	// WithMaxBodyBytes sets the largest accepted webhook body (default 1 MiB).
 	WithMaxBodyBytes = core.WithMaxBodyBytes
+	// WithInvalidSecretStatus sets the status for a missing or wrong secret token (default 401; 400 to 599 only).
+	WithInvalidSecretStatus = core.WithInvalidSecretStatus
+	// WithInvalidSecretJSON answers a missing or wrong secret token with a JSON body.
+	WithInvalidSecretJSON = core.WithInvalidSecretJSON
+	// WithOKJSON gives the 200 answers a JSON body.
+	WithOKJSON = core.WithOKJSON
+	// WithAcknowledgeFailures answers 200 once the secret is right, whatever happens next (logged, not retried).
+	WithAcknowledgeFailures = core.WithAcknowledgeFailures
+	// WithWebhookLogger sets the logger for failures that WithAcknowledgeFailures swallows (default slog.Default).
+	WithWebhookLogger = core.WithWebhookLogger
 	// VerifySecretToken checks a request's secret token header in constant time.
 	VerifySecretToken = core.VerifySecretToken
 	// ParseUpdate decodes one update from a reader, with a size limit.
@@ -280,12 +295,38 @@ func (p *Package) WebhookSecret() string {
 // route in routes/api.go, or in a Bare route function, which have no CSRF check;
 // the package does not register a route itself. Like laravel.ServicesOf, it
 // panics when the application did not install the package.
+//
+// The answers are configurable with [WithInvalidSecretStatus],
+// [WithInvalidSecretJSON], [WithOKJSON] and [WithAcknowledgeFailures]; see the
+// core module's NewWebhookHandler. A panic in fn is not recovered.
+//
+// Laravel Go reads and parses a JSON request body before a route function runs,
+// so with a route registered by a verb method (route.Post) a body that is not
+// JSON gets the framework's 400 before the secret token is looked at. To check
+// the secret first, mount [WebhookHandler] with route.Handle instead.
 func Webhook(fn func(ctx context.Context, u Update) error, opts ...WebhookOption) func(r *web.Request) *web.Response {
 	return func(r *web.Request) *web.Response {
 		secret := laravel.ServicesOf[*Package](r).WebhookSecret()
 
 		return web.WrapHandler(core.NewWebhookHandler(secret, fn, opts...))(r)
 	}
+}
+
+// WebhookHandler is Webhook as a standard http.Handler, for routing.Router.Handle.
+// Laravel Go does not parse the body of such a route, so the secret token is
+// checked before the body is read: a caller without the secret gets the secret
+// answer (401 or WithInvalidSecretStatus) whatever it sends.
+//
+//	route.Handle("POST /telegram/webhook", telegram.WebhookHandler(bot.HandleUpdate))
+//
+// It behaves like Webhook otherwise, panics the same way when the application
+// did not install the package, and answers 405 to a method the pattern lets through.
+func WebhookHandler(fn func(ctx context.Context, u Update) error, opts ...WebhookOption) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		secret := laravel.ServicesOf[*Package](r.Context()).WebhookSecret()
+
+		core.NewWebhookHandler(secret, fn, opts...).ServeHTTP(w, r)
+	})
 }
 
 // send delivers one message to one route. The chat is the message's own To,

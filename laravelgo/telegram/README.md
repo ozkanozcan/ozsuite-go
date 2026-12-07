@@ -101,7 +101,13 @@ The adapter re-exports `Client`, `Message`, `Button`, `ParseMode`, `SentMessage`
 `URLButton`, `CallbackButton`, the error sentinels and, for webhooks, `Update`, `UpdateKind` (and the `Update...` kinds),
 `IncomingMessage`, `User`, `Chat`, `MessageEntity`, `PhotoSize`, `Document`, `CallbackQuery`, `ChatMemberUpdated`,
 `ChatMember`, `WebhookConfig`, `WebhookInfo`, `CallbackAnswer`, `WebhookOption`, `WithMaxBodyBytes`,
-`VerifySecretToken`, `ParseUpdate` and `SecretTokenHeader`. See the core README for the full client API.
+`VerifySecretToken`, `ParseUpdate`, `SecretTokenHeader`, the webhook answer options (`WithInvalidSecretStatus`,
+`WithInvalidSecretJSON`, `WithOKJSON`, `WithAcknowledgeFailures`, `WithWebhookLogger`) and, for `Client.RequestRaw`,
+`APIResponse` and `ResponseParameters`. See the core README for the full client API.
+
+`telegram.From(ctx).RequestRaw(ctx, method, params)` (v0.2.1) returns the whole Bot API answer (`ok`, `result`,
+`description`, `error_code`, `parameters`, the HTTP status) as `*telegram.APIResponse`; `resp.Err()` turns `ok: false`
+into the `*telegram.APIError` that `Request` returns. See "The whole answer" in the core README.
 
 ## Webhooks
 
@@ -149,6 +155,31 @@ body over 1 MiB (`telegram.WithMaxBodyBytes(n)`), `400` for a body that is not a
 returns an error, and `200` otherwise. A `500` makes Telegram deliver the same update again, so keep the function
 idempotent (`u.UpdateID` is unique) and return an error only for failures worth retrying; slow work belongs on a queue.
 Your function gets the request context, so `telegram.From(ctx)` and the other services work inside it.
+
+### Changing the answers
+
+`Webhook` takes the core module's options, all off by default: `telegram.WithInvalidSecretStatus(403)` (400 to 599,
+instead of `401`), `telegram.WithInvalidSecretJSON(map[string]string{"message": "Forbidden"})` (that refusal as JSON),
+`telegram.WithOKJSON(map[string]bool{"ok": true})` (a JSON body for `200`), `telegram.WithAcknowledgeFailures()` (once
+the secret is right, answer `200` whatever happens next: a failing function, an oversize body and an invalid update are
+logged and not retried by Telegram; a panic is not recovered) and `telegram.WithWebhookLogger(logger)` (default
+`slog.Default`; logs never contain the body, the secret or the bot token). `405` and the unconfigured-secret `500` never change.
+
+```go
+route.Post("/telegram/webhook", telegram.Webhook(bot.HandleUpdate,
+	telegram.WithInvalidSecretStatus(http.StatusForbidden),
+	telegram.WithAcknowledgeFailures(),
+	telegram.WithOKJSON(map[string]bool{"ok": true})))
+```
+
+**Check the secret before the body.** Laravel Go reads and parses a JSON body before a route function runs, so on a
+`route.Post` route a body that is not JSON gets the framework's `400` before the secret is looked at, which tells a
+caller without the secret that its body was the problem. To check the secret first, mount `telegram.WebhookHandler`
+(the same handler as an `http.Handler`) with `route.Handle`, which the framework leaves unparsed:
+
+```go
+route.Handle("POST /telegram/webhook", telegram.WebhookHandler(bot.HandleUpdate, telegram.WithAcknowledgeFailures()))
+```
 
 **The secret is required.** Without `TELEGRAM_WEBHOOK_SECRET` every request gets `500` and your function never runs:
 the handler refuses to accept unverified updates. A malformed secret stops the application from booting.
