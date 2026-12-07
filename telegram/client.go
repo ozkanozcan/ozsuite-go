@@ -262,8 +262,33 @@ func (c *Client) GetMe(ctx context.Context) (*BotInfo, error) {
 // returns the result field of the answer, or the whole body when there is
 // none. HTTP 429 answers are retried up to Config.RetryTimes, waiting
 // retry_after seconds when Telegram sends it, otherwise Config.RetrySleep.
-// The wait ends early when ctx is done.
+// The wait ends early when ctx is done. Use RequestRaw to get the whole
+// answer, including a failure's parameters.
 func (c *Client) Request(ctx context.Context, method string, params any) (json.RawMessage, error) {
+	resp, err := c.RequestRaw(ctx, method, params)
+	if err != nil {
+		return nil, err
+	}
+	if err := resp.Err(); err != nil {
+		return nil, err
+	}
+
+	return resp.resultOrBody(), nil
+}
+
+// RequestRaw is Request that returns the whole Bot API answer instead of only
+// its result. An answer with ok false is not an error here: it comes back as
+// (response, nil), and response.Err() turns it into the *APIError that Request
+// would return. The error is non-nil only when there is no token, the request
+// could not be made or read, or the HTTP answer is not an envelope (not a JSON
+// object, or no boolean ok); that last case is an *APIError carrying the HTTP
+// status. HTTP 429 answers are retried exactly as Request does; when the
+// retries run out the last answer is returned. The bot token is removed from
+// Description and from error texts.
+func (c *Client) RequestRaw(ctx context.Context, method string, params any) (*APIResponse, error) {
+	if strings.TrimSpace(c.cfg.Token) == "" {
+		return nil, fmt.Errorf("%w: %w", ErrInvalidConfig, ErrMissingToken)
+	}
 	if strings.TrimSpace(method) == "" {
 		return nil, ErrMissingMethod
 	}
@@ -276,18 +301,24 @@ func (c *Client) Request(ctx context.Context, method string, params any) (json.R
 	}
 
 	for attempt := 0; ; attempt++ {
-		result, apiErr, err := c.do(ctx, method, payload)
-		if err != nil {
-			return nil, err
-		}
-		if apiErr == nil {
-			return result, nil
+		resp, err := c.do(ctx, method, payload)
+
+		var failure *APIError
+		switch {
+		case err != nil:
+			if !errors.As(err, &failure) {
+				return nil, err
+			}
+		case resp.succeeded():
+			return resp, nil
+		default:
+			failure = resp.apiError()
 		}
 
-		if apiErr.IsRateLimit() && attempt < c.cfg.RetryTimes {
+		if failure.IsRateLimit() && attempt < c.cfg.RetryTimes {
 			wait := c.cfg.RetrySleep
-			if apiErr.hasRetryAfter {
-				wait = apiErr.RetryAfter
+			if d, ok := resp.RetryAfter(); ok {
+				wait = d
 			}
 			c.debug(ctx, "rate limited, retrying", "attempt", attempt, "wait", wait)
 			if err := sleep(ctx, wait); err != nil {
@@ -297,21 +328,19 @@ func (c *Client) Request(ctx context.Context, method string, params any) (json.R
 			continue
 		}
 
-		return nil, apiErr.APIError
+		if err != nil {
+			return nil, err
+		}
+
+		return resp, nil
 	}
 }
 
-// apiFailure is an APIError plus whether Telegram sent retry_after at all, so
-// that an explicit "retry after 0" is honored instead of falling back to RetrySleep.
-type apiFailure struct {
-	*APIError
-	hasRetryAfter bool
-}
-
-func (c *Client) do(ctx context.Context, method string, payload []byte) (json.RawMessage, *apiFailure, error) {
+// do makes one HTTP call. A body that is not an envelope is an *APIError.
+func (c *Client) do(ctx context.Context, method string, payload []byte) (*APIResponse, error) {
 	req, err := http.NewRequestWithContext(ctx, http.MethodPost, c.endpoint(method), bytes.NewReader(payload))
 	if err != nil {
-		return nil, nil, fmt.Errorf("%w: %s", ErrInvalidConfig, c.redact(err.Error()))
+		return nil, fmt.Errorf("%w: %s", ErrInvalidConfig, c.redact(err.Error()))
 	}
 	req.Header.Set("Content-Type", "application/json")
 	req.Header.Set("Accept", "application/json")
@@ -327,56 +356,28 @@ func (c *Client) do(ctx context.Context, method string, payload []byte) (json.Ra
 			err = errors.New(c.redact(msg))
 		}
 
-		return nil, nil, fmt.Errorf("telegram: request failed: %w", err)
+		return nil, fmt.Errorf("telegram: request failed: %w", err)
 	}
 	defer httpResp.Body.Close()
 
 	data, err := io.ReadAll(io.LimitReader(httpResp.Body, maxResponseBytes))
 	if err != nil {
-		return nil, nil, fmt.Errorf("telegram: reading response: %w", err)
+		return nil, fmt.Errorf("telegram: reading response: %w", err)
 	}
 
-	var body struct {
-		OK          bool            `json:"ok"`
-		Result      json.RawMessage `json:"result"`
-		ErrorCode   *int            `json:"error_code"`
-		Description string          `json:"description"`
-		Parameters  struct {
-			RetryAfter      *float64 `json:"retry_after"`
-			MigrateToChatID int64    `json:"migrate_to_chat_id"`
-		} `json:"parameters"`
+	resp := &APIResponse{Status: httpResp.StatusCode, method: method}
+	if json.Unmarshal(data, resp) != nil {
+		return nil, &APIError{
+			Method:      method,
+			Code:        httpResp.StatusCode,
+			Description: unknownAPIError,
+			HTTPStatus:  httpResp.StatusCode,
+		}
 	}
-	parsed := json.Unmarshal(data, &body) == nil
+	resp.Description = c.redact(resp.Description)
+	resp.body = json.RawMessage(data)
 
-	if parsed && body.OK && httpResp.StatusCode >= 200 && httpResp.StatusCode < 300 {
-		if len(body.Result) > 0 {
-			return body.Result, nil, nil
-		}
-
-		return json.RawMessage(data), nil, nil
-	}
-
-	failure := &apiFailure{APIError: &APIError{
-		Method:      method,
-		Code:        httpResp.StatusCode,
-		Description: unknownAPIError,
-		HTTPStatus:  httpResp.StatusCode,
-	}}
-	if parsed {
-		if body.ErrorCode != nil {
-			failure.Code = *body.ErrorCode
-		}
-		if body.Description != "" {
-			failure.Description = c.redact(body.Description)
-		}
-		if body.Parameters.RetryAfter != nil {
-			failure.hasRetryAfter = true
-			failure.RetryAfter = time.Duration(*body.Parameters.RetryAfter * float64(time.Second))
-		}
-		failure.MigrateToChatID = body.Parameters.MigrateToChatID
-	}
-
-	return nil, failure, nil
+	return resp, nil
 }
 
 func (c *Client) sent(result json.RawMessage, err error) (*SentMessage, error) {

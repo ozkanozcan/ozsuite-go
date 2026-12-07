@@ -7,6 +7,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"log/slog"
 	"net/http"
 	"strings"
 )
@@ -435,10 +436,83 @@ func WithMaxBodyBytes(n int64) WebhookOption {
 	}
 }
 
+// WithInvalidSecretStatus sets the HTTP status for a missing or wrong secret
+// token header (default 401), for example 403. Only 400 to 599 are accepted;
+// any other value is ignored. An unconfigured secret stays 500.
+func WithInvalidSecretStatus(code int) WebhookOption {
+	return func(h *webhookHandler) {
+		if code >= 400 && code <= 599 {
+			h.invalidStatus = code
+		}
+	}
+}
+
+// WithInvalidSecretJSON answers a missing or wrong secret token with v encoded
+// as JSON (Content-Type application/json) instead of the plain text
+// "unauthorized". A nil v, or one that cannot be encoded, is ignored.
+func WithInvalidSecretJSON(v any) WebhookOption {
+	return func(h *webhookHandler) {
+		if body, ok := encodeJSON(v); ok {
+			h.invalidBody = body
+		}
+	}
+}
+
+// WithOKJSON gives the 200 answers v encoded as JSON (Content-Type
+// application/json), for example map[string]bool{"ok": true}, instead of an
+// empty body. A nil v, or one that cannot be encoded, is ignored.
+func WithOKJSON(v any) WebhookOption {
+	return func(h *webhookHandler) {
+		if body, ok := encodeJSON(v); ok {
+			h.okBody = body
+		}
+	}
+}
+
+// WithAcknowledgeFailures makes the handler answer 200 once the secret token
+// is right, whatever happens next, so that Telegram never delivers the update
+// again. An error from fn, a body over the size limit and a body that is not an
+// update are logged (see WithWebhookLogger) and answered 200. Off by default.
+//
+// A wrong method (405), a missing or wrong secret token and an unconfigured
+// secret (500) are refused as usual. A panic in fn is not recovered.
+func WithAcknowledgeFailures() WebhookOption {
+	return func(h *webhookHandler) { h.acknowledge = true }
+}
+
+// WithWebhookLogger sets the logger for failures that WithAcknowledgeFailures
+// swallows. The default is slog.Default. The logs carry the update id and the
+// error, never the request body, the secret token header, the configured
+// secret or the bot token. A nil logger keeps the default.
+func WithWebhookLogger(l *slog.Logger) WebhookOption {
+	return func(h *webhookHandler) {
+		if l != nil {
+			h.logger = l
+		}
+	}
+}
+
+func encodeJSON(v any) ([]byte, bool) {
+	if v == nil {
+		return nil, false
+	}
+	body, err := json.Marshal(v)
+	if err != nil {
+		return nil, false
+	}
+
+	return body, true
+}
+
 type webhookHandler struct {
-	secret  string
-	fn      func(ctx context.Context, u Update) error
-	maxBody int64
+	secret        string
+	fn            func(ctx context.Context, u Update) error
+	maxBody       int64
+	invalidStatus int
+	invalidBody   []byte
+	okBody        []byte
+	acknowledge   bool
+	logger        *slog.Logger
 }
 
 // NewWebhookHandler returns an http.Handler for Telegram's webhook calls. It
@@ -447,11 +521,17 @@ type webhookHandler struct {
 // it calls fn with the request context: an error from fn is answered with 500,
 // so that Telegram redelivers the update, and success with 200.
 //
-// The secret must be set: with an empty secret the handler answers every
-// request with 500 and never calls fn, instead of running unverified.
-// Telegram retries failed deliveries, so make fn idempotent (UpdateID is unique).
+// The secret is always checked before the body is read or parsed, so a caller
+// without it learns nothing about the body. The secret must be set: with an
+// empty secret the handler answers every request with 500 and never calls fn,
+// instead of running unverified. Telegram retries failed deliveries, so make fn
+// idempotent (UpdateID is unique).
+//
+// The answers can be changed with WithInvalidSecretStatus,
+// WithInvalidSecretJSON, WithOKJSON and WithAcknowledgeFailures; the defaults
+// above apply without them.
 func NewWebhookHandler(secret string, fn func(ctx context.Context, u Update) error, opts ...WebhookOption) http.Handler {
-	h := &webhookHandler{secret: secret, fn: fn, maxBody: DefaultMaxBodyBytes}
+	h := &webhookHandler{secret: secret, fn: fn, maxBody: DefaultMaxBodyBytes, invalidStatus: http.StatusUnauthorized}
 	for _, opt := range opts {
 		opt(h)
 	}
@@ -467,10 +547,13 @@ func (h *webhookHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if err := VerifySecretToken(r, h.secret); err != nil {
-		if errors.Is(err, ErrMissingSecret) {
+		switch {
+		case errors.Is(err, ErrMissingSecret):
 			http.Error(w, "webhook secret is not configured", http.StatusInternalServerError)
-		} else {
-			http.Error(w, "unauthorized", http.StatusUnauthorized)
+		case h.invalidBody != nil:
+			writeJSON(w, h.invalidStatus, h.invalidBody)
+		default:
+			http.Error(w, "unauthorized", h.invalidStatus)
 		}
 
 		return
@@ -478,6 +561,12 @@ func (h *webhookHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 
 	update, err := parseUpdate(r.Body, h.maxBody)
 	if err != nil {
+		if h.acknowledge {
+			h.log(r.Context(), slog.LevelWarn, "webhook body refused, answering 200", "reason", h.reason(err))
+			h.ok(w)
+
+			return
+		}
 		if errors.Is(err, ErrBodyTooLarge) {
 			http.Error(w, "payload too large", http.StatusRequestEntityTooLarge)
 		} else {
@@ -487,10 +576,49 @@ func (h *webhookHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if err := h.fn(r.Context(), update); err != nil {
+		if h.acknowledge {
+			h.log(r.Context(), slog.LevelError, "webhook update handler failed, answering 200",
+				"update_id", update.UpdateID, "error", strings.ReplaceAll(err.Error(), h.secret, redacted))
+			h.ok(w)
+
+			return
+		}
 		http.Error(w, "update handler failed", http.StatusInternalServerError)
 
 		return
 	}
 
+	h.ok(w)
+}
+
+// reason names why a body was refused without echoing any of it.
+func (h *webhookHandler) reason(err error) string {
+	if errors.Is(err, ErrBodyTooLarge) {
+		return "body too large"
+	}
+
+	return "not a valid update"
+}
+
+func (h *webhookHandler) ok(w http.ResponseWriter) {
+	if h.okBody != nil {
+		writeJSON(w, http.StatusOK, h.okBody)
+
+		return
+	}
 	w.WriteHeader(http.StatusOK)
+}
+
+func (h *webhookHandler) log(ctx context.Context, level slog.Level, msg string, args ...any) {
+	logger := h.logger
+	if logger == nil {
+		logger = slog.Default()
+	}
+	logger.Log(ctx, level, "[telegram] "+msg, args...)
+}
+
+func writeJSON(w http.ResponseWriter, status int, body []byte) {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(status)
+	_, _ = w.Write(body)
 }

@@ -45,12 +45,39 @@ me, err := client.GetMe(ctx) // me.Username, me.ID, me.FirstName
 // Any other Bot API method. The result field is returned as raw JSON.
 raw, err := client.Request(ctx, "getChat", map[string]any{"chat_id": 42})
 
+// The same call, but the whole answer (ok, result, description, error_code, parameters).
+resp, err := client.RequestRaw(ctx, "getChat", map[string]any{"chat_id": 42})
+
 // Pick the recipient like the notification channel: message To, then route, then Config.ChatID.
 client.Deliver(ctx, "@route", telegram.NewMessage("hello"))
 ```
 
 Requests are `POST <server>/bot<TOKEN>/<method>` with a JSON body, the same as the Rust crate. Numeric chat ids
 (including negative group ids) are sent as JSON numbers, `@channelname` as a string.
+
+### The whole answer: RequestRaw
+
+`Request` returns only `result` and turns `ok: false` into an `*APIError`. `RequestRaw` (v0.2.1) returns the
+whole Bot API envelope as `*APIResponse`, for callers that proxy or log what Telegram said:
+
+```go
+resp, err := client.RequestRaw(ctx, "setWebhook", map[string]any{"url": "https://example.com/hook"})
+if err != nil {
+	// no token, a transport failure, or an HTTP answer that is not a Bot API envelope
+}
+if !resp.OK {
+	wait, ok := resp.RetryAfter() // parameters.retry_after
+	err = resp.Err()              // the *APIError that Request would have returned
+}
+out, _ := json.Marshal(resp) // the envelope again, as Telegram sent it
+```
+
+`APIResponse` has `OK`, `Result` (raw JSON), `Description` (bot token removed), `ErrorCode`, `Parameters`
+(`RetryAfter`, `MigrateToChatID`, nil when absent), `Extra` (every other top-level field as raw JSON) and `Status`,
+the HTTP status, which is not written to JSON. An answer with `ok: false` is `(response, nil)`: only a missing token,
+a transport failure and an HTTP answer that is not an envelope (not a JSON object, or no boolean `ok`; an
+`*APIError` carrying the HTTP status) are errors. HTTP 429 is retried exactly as `Request` does (`RetryTimes`,
+`retry_after`, `RetrySleep`); when the retries run out the last answer is returned. `Request` itself is unchanged.
 
 ### Config and options
 
@@ -109,6 +136,32 @@ The handler answers `405` to anything but POST, `401` when the `X-Telegram-Bot-A
 wrong, `413` for a body over 1 MiB (`WithMaxBodyBytes` changes it), `400` for a body that is not an update, `500` when
 your function returns an error (Telegram then redelivers the update, so make the function idempotent, `Update.UpdateID`
 is unique) and `200` otherwise. Your function gets the request context.
+
+The secret token is always checked before the body is read, so a caller without it learns nothing about the body.
+
+### Changing the answers
+
+All options are off by default and combine freely:
+
+| Option | Effect |
+| --- | --- |
+| `WithInvalidSecretStatus(code)` | Status for a missing or wrong secret token instead of `401`, for example `403`. Only 400 to 599; anything else is ignored. |
+| `WithInvalidSecretJSON(v)` | That refusal as JSON (`Content-Type: application/json`) instead of the plain text `unauthorized`. |
+| `WithOKJSON(v)` | A JSON body for the `200` answers, for example `map[string]bool{"ok": true}`. |
+| `WithAcknowledgeFailures()` | Once the secret is right, answer `200` whatever happens next: an error from your function, a body over the limit and a body that is not an update are logged and not retried by Telegram. |
+| `WithWebhookLogger(*slog.Logger)` | Where those failures are logged (default `slog.Default`). Logs carry the update id and the error, never the body, the secret (also removed from your function's error text), a wrong secret or the bot token. |
+
+```go
+telegram.NewWebhookHandler(secret, fn,
+	telegram.WithInvalidSecretStatus(http.StatusForbidden),
+	telegram.WithInvalidSecretJSON(map[string]string{"message": "Forbidden"}),
+	telegram.WithAcknowledgeFailures(),
+	telegram.WithOKJSON(map[string]bool{"ok": true}))
+```
+
+A wrong method (`405`) and an unconfigured secret (`500`) are answered the same in every mode. With
+`WithAcknowledgeFailures` a failing update is dropped for good, so log or queue it yourself inside your function. A
+panic in your function is not recovered (use your server's recovery middleware).
 
 **A secret is required.** `VerifySecretToken(r, secret)` compares the header in constant time and returns
 `ErrMissingSecret` for an empty secret instead of skipping the check, because an unverified endpoint accepts forged
