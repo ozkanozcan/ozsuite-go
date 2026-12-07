@@ -30,6 +30,7 @@ import (
 	"net"
 	"net/http"
 	"net/url"
+	"slices"
 	"strings"
 	"time"
 )
@@ -135,8 +136,12 @@ type Check struct {
 	// Zero means the configured threshold.
 	MinScore float64
 	// Hostname is the hostname the token must have been solved on, instead of
-	// Config.Hostname.
+	// Config.Hostname and Config.Hostnames.
 	Hostname string
+	// Hostnames are the hostnames the token may have been solved on, instead of
+	// Config.Hostname and Config.Hostnames. Together with Hostname they form
+	// the allow list of this call.
+	Hostnames []string
 }
 
 type siteVerifyResponse struct {
@@ -222,8 +227,11 @@ func (c *Client) siteverify(ctx context.Context, token, remoteIP string) (*siteV
 	if err := json.Unmarshal(body, &parsed); err != nil {
 		return nil, resp.StatusCode, fmt.Errorf("%w: HTTP %d without a siteverify JSON body", ErrInvalidResponse, resp.StatusCode)
 	}
-	if (resp.StatusCode < 200 || resp.StatusCode > 299) && parsed.Success {
-		return nil, resp.StatusCode, fmt.Errorf("%w: HTTP %d with success true", ErrInvalidResponse, resp.StatusCode)
+	// The providers answer a verification with exactly 200. Any other status
+	// that claims success (201, 204 behind a proxy, a redirect page) is not a
+	// verification result, so it fails closed.
+	if resp.StatusCode != http.StatusOK && parsed.Success {
+		return nil, resp.StatusCode, fmt.Errorf("%w: HTTP %d with success true, expected HTTP 200", ErrInvalidResponse, resp.StatusCode)
 	}
 
 	return &parsed, resp.StatusCode, nil
@@ -254,9 +262,9 @@ func (c *Client) evaluate(r *siteVerifyResponse, status int, check Check) (*Veri
 		return nil, &APIError{Codes: codes, HTTPStatus: status}
 	}
 
-	if expected := firstNonEmpty(check.Hostname, c.cfg.Hostname); expected != "" {
-		if !sameHostname(r.Hostname, expected) {
-			return nil, &MismatchError{Field: "hostname", Expected: expected, Actual: r.Hostname}
+	if allowed := c.allowedHostnames(check); len(allowed) > 0 {
+		if !slices.ContainsFunc(allowed, func(expected string) bool { return sameHostname(r.Hostname, expected) }) {
+			return nil, &MismatchError{Field: "hostname", Expected: strings.Join(allowed, ", "), Actual: r.Hostname}
 		}
 	}
 
@@ -286,6 +294,28 @@ func (c *Client) evaluate(r *siteVerifyResponse, status int, check Check) (*Veri
 	}
 
 	return v, nil
+}
+
+// allowedHostnames returns the hostnames a token may carry: the call's own
+// Hostname and Hostnames when it names any, else the configured ones. Blank
+// entries are dropped. An empty result means the hostname is not checked.
+func (c *Client) allowedHostnames(check Check) []string {
+	if allowed := cleanHostnames(check.Hostname, check.Hostnames); len(allowed) > 0 {
+		return allowed
+	}
+
+	return cleanHostnames(c.cfg.Hostname, c.cfg.Hostnames)
+}
+
+func cleanHostnames(single string, list []string) []string {
+	var out []string
+	for _, name := range append([]string{single}, list...) {
+		if name = strings.TrimSpace(name); name != "" {
+			out = append(out, name)
+		}
+	}
+
+	return out
 }
 
 func firstNonEmpty(values ...string) string {

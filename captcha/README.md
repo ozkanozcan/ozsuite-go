@@ -38,7 +38,7 @@ v, err := client.Check(ctx, captcha.Check{
 	RemoteIP: ip,       // optional, sent as remoteip
 	Action:   "login",  // optional, reCAPTCHA v3 and Turnstile
 	MinScore: 0.7,      // optional, reCAPTCHA v3
-	Hostname: "example.com", // optional
+	Hostname: "example.com", // optional; Hostnames: []string{"example.com", "www.example.com"} allows several
 })
 switch {
 case err == nil:
@@ -77,7 +77,8 @@ seconds.
 | `Secret` | Secret key. Required. Redacted from `fmt` output, never logged, never in an error. |
 | `ScoreThreshold` | Minimum reCAPTCHA v3 score, 0 to 1. Zero means `0.5`. |
 | `ExpectedAction` | Action every token must carry (v3, Turnstile). `Check.Action` overrides it. |
-| `Hostname` | Hostname every token must have been solved on. `Check.Hostname` overrides it. |
+| `Hostname` | Hostname a token must have been solved on. Combines with `Hostnames`. `Check.Hostname` and `Check.Hostnames` replace both. |
+| `Hostnames` | More hostnames a token may have been solved on. The answer's hostname must match one entry of `Hostname` plus `Hostnames` (case and a trailing dot ignored, blank entries dropped); with no entries the hostname is not checked. A mismatch reports the allowed names joined by `", "`. |
 | `OmitRemoteIP` | Do not send `remoteip`. |
 | `VerifyURL` | Siteverify override (proxy, Turnstile China endpoint, tests). |
 | `Timeout`, `ConnectTimeout` | Default HTTP client timeouts (10s, 5s). |
@@ -96,7 +97,8 @@ Every method that talks to the network takes a `context.Context` first, and canc
   `*MismatchError` (`ErrActionMismatch`, `ErrHostnameMismatch`); a missing score is `ErrMissingScore`; an empty token is
   `ErrMissingToken`.
 - Transport problems: `ErrTimeout` (also matches `context.DeadlineExceeded` when that was the cause),
-  `ErrInvalidResponse`, or a wrapped network error. The request URL is stripped from them.
+  `ErrInvalidResponse` (also for a non-JSON body and for `"success":true` on any status other than HTTP 200), or a wrapped
+  network error. The request URL is stripped from them.
 - Configuration problems wrap `ErrInvalidConfig` (and `ErrMissingSecret` or `ErrInvalidDriver`).
 - `captcha.IsVerificationFailure(err)` tells a failed visitor from a broken setup. An `*APIError` with a configuration
   code (wrong secret, bad request, site key mismatch) or `internal-error` is not a verification failure.

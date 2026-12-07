@@ -303,6 +303,120 @@ func TestActionAndHostname(t *testing.T) {
 	}
 }
 
+func TestHostnameAllowList(t *testing.T) {
+	body := func(host string) string { return `{"success":true,"hostname":"` + host + `"}` }
+	tests := []struct {
+		name         string
+		cfg          captcha.Config
+		check        captcha.Check
+		host         string
+		wantExpected string // empty: must pass
+	}{
+		{"in the list", captcha.Config{Hostnames: []string{"a.test", "b.test"}}, captcha.Check{}, "b.test", ""},
+		{"not in the list", captcha.Config{Hostnames: []string{"a.test", "b.test"}}, captcha.Check{}, "c.test", "a.test, b.test"},
+		{"look-alike host", captcha.Config{Hostnames: []string{"example.com"}}, captcha.Check{}, "notexample.com", "example.com"},
+		{"subdomain is not a match", captcha.Config{Hostnames: []string{"example.com"}}, captcha.Check{}, "www.example.com", "example.com"},
+		{"case and trailing dot", captcha.Config{Hostnames: []string{"Example.COM."}}, captcha.Check{}, "example.com", ""},
+		{"single and list combine (single)", captcha.Config{Hostname: "a.test", Hostnames: []string{"b.test"}}, captcha.Check{}, "a.test", ""},
+		{"single and list combine (list)", captcha.Config{Hostname: "a.test", Hostnames: []string{"b.test"}}, captcha.Check{}, "b.test", ""},
+		{"single and list combine (neither)", captcha.Config{Hostname: "a.test", Hostnames: []string{"b.test"}}, captcha.Check{}, "c.test", "a.test, b.test"},
+		{"single value keeps the old text", captcha.Config{Hostname: "a.test"}, captcha.Check{}, "c.test", "a.test"},
+		{"blank entries are dropped", captcha.Config{Hostname: " ", Hostnames: []string{"", "  ", " a.test "}}, captcha.Check{}, "a.test", ""},
+		{"only blank entries: no check", captcha.Config{Hostname: " ", Hostnames: []string{"", "\t"}}, captcha.Check{}, "anything", ""},
+		{"nothing configured: no check", captcha.Config{}, captcha.Check{}, "anything", ""},
+		{"call list replaces the config", captcha.Config{Hostname: "a.test", Hostnames: []string{"b.test"}}, captcha.Check{Hostnames: []string{"c.test"}}, "c.test", ""},
+		{"call list drops the config entries", captcha.Config{Hostname: "a.test", Hostnames: []string{"b.test"}}, captcha.Check{Hostnames: []string{"c.test"}}, "a.test", "c.test"},
+		{"call single replaces the config list", captcha.Config{Hostnames: []string{"a.test"}}, captcha.Check{Hostname: "c.test"}, "c.test", ""},
+		{"call single and list combine", captcha.Config{Hostnames: []string{"a.test"}}, captcha.Check{Hostname: "c.test", Hostnames: []string{"d.test"}}, "d.test", ""},
+		{"blank call values fall back to the config", captcha.Config{Hostnames: []string{"a.test"}}, captcha.Check{Hostname: " ", Hostnames: []string{""}}, "b.test", "a.test"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			f := newFake(t, 200, body(tt.host))
+			c := newClient(t, tt.cfg, f)
+			tt.check.Token = "tok"
+
+			_, err := c.Check(context.Background(), tt.check)
+			if tt.wantExpected == "" {
+				if err != nil {
+					t.Fatal(err)
+				}
+
+				return
+			}
+			var me *captcha.MismatchError
+			if !errors.As(err, &me) || !errors.Is(err, captcha.ErrHostnameMismatch) || !captcha.IsVerificationFailure(err) {
+				t.Fatalf("err = %v, want a hostname mismatch", err)
+			}
+			if me.Expected != tt.wantExpected || me.Actual != tt.host {
+				t.Errorf("Expected = %q, Actual = %q", me.Expected, me.Actual)
+			}
+		})
+	}
+}
+
+func TestHostnameAllowListWithoutHostnameInAnswer(t *testing.T) {
+	f := newFake(t, 200, `{"success":true}`)
+	c := newClient(t, captcha.Config{Hostnames: []string{"a.test", "b.test"}}, f)
+
+	_, err := c.Verify(context.Background(), "tok", "")
+	if !errors.Is(err, captcha.ErrHostnameMismatch) {
+		t.Fatalf("err = %v", err)
+	}
+}
+
+func TestConfigHostnamesAreCopied(t *testing.T) {
+	list := []string{"a.test"}
+	f := newFake(t, 200, `{"success":true,"hostname":"a.test"}`)
+	c := newClient(t, captcha.Config{Hostnames: list}, f)
+
+	list[0] = "evil.test"
+	if _, err := c.Verify(context.Background(), "tok", ""); err != nil {
+		t.Fatalf("changing the caller's slice must not change the client: %v", err)
+	}
+}
+
+func TestOnlyHTTP200IsAcceptedAsSuccess(t *testing.T) {
+	tests := []struct {
+		status  int
+		body    string
+		wantErr error // nil: accepted
+	}{
+		{200, `{"success":true}`, nil},
+		{201, `{"success":true}`, captcha.ErrInvalidResponse},
+		{202, `{"success":true}`, captcha.ErrInvalidResponse},
+		{204, `{"success":true}`, captcha.ErrInvalidResponse},
+		{206, `{"success":true}`, captcha.ErrInvalidResponse},
+		{302, `{"success":true}`, captcha.ErrInvalidResponse},
+		{201, `{"success":false,"error-codes":["invalid-input-response"]}`, captcha.ErrRejected},
+		{400, `{"success":false,"error-codes":["bad-request"]}`, captcha.ErrRejected},
+	}
+	for _, tt := range tests {
+		t.Run(fmt.Sprintf("%d %s", tt.status, tt.body), func(t *testing.T) {
+			f := newFake(t, tt.status, tt.body)
+			c := newClient(t, captcha.Config{}, f)
+
+			_, err := c.Verify(context.Background(), "tok", "")
+			if tt.wantErr == nil {
+				if err != nil {
+					t.Fatal(err)
+				}
+
+				return
+			}
+			if !errors.Is(err, tt.wantErr) {
+				t.Fatalf("err = %v, want %v", err, tt.wantErr)
+			}
+			if errors.Is(tt.wantErr, captcha.ErrInvalidResponse) {
+				// A 204 has no body, so it is rejected for that reason first.
+				if (tt.status != 204 && !strings.Contains(err.Error(), "expected HTTP 200")) || captcha.IsVerificationFailure(err) {
+					t.Errorf("err = %v (a broken provider must not blame the visitor)", err)
+				}
+			}
+		})
+	}
+}
+
 func TestMissingToken(t *testing.T) {
 	f := newFake(t, 200, `{"success":true}`)
 	c := newClient(t, captcha.Config{}, f)

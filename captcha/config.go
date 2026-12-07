@@ -3,6 +3,7 @@ package captcha
 import (
 	"fmt"
 	"net/url"
+	"slices"
 	"time"
 )
 
@@ -33,9 +34,14 @@ type Config struct {
 	// ExpectedAction is the action every token must carry (reCAPTCHA v3 and
 	// Turnstile), when set. Check.Action overrides it per call.
 	ExpectedAction string
-	// Hostname is the hostname every token must have been solved on, when set.
-	// Check.Hostname overrides it per call.
+	// Hostname is a hostname every token must have been solved on, when set.
+	// Check.Hostname and Check.Hostnames override it per call.
 	Hostname string
+	// Hostnames are more hostnames a token may have been solved on. Together
+	// with Hostname this is the allow list: the answer's hostname must match
+	// one of them, ignoring case and a trailing dot. Blank entries are
+	// ignored. With no entries at all the hostname is not checked.
+	Hostnames []string
 	// OmitRemoteIP stops the client from sending the visitor's IP (remoteip) to
 	// the provider. By default the IP in Check.RemoteIP is sent.
 	OmitRemoteIP bool
@@ -84,6 +90,7 @@ func (c Config) withDefaults() Config {
 	if c.Driver == "" {
 		c.Driver = DriverRecaptcha
 	}
+	c.Hostnames = slices.Clone(c.Hostnames)
 	if c.ScoreThreshold == 0 {
 		c.ScoreThreshold = DefaultScoreThreshold
 	}
