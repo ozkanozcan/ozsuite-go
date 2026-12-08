@@ -24,7 +24,7 @@ func (c laravelCache) target(ctx context.Context) *cache.Cache {
 		return nil // the context functions use the default store
 	}
 
-	return cache.Named(ctx, c.store)
+	return cache.Use(c.store)
 }
 
 // Get implements the core Cache.

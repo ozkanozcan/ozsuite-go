@@ -15,6 +15,7 @@ import (
 	"testing"
 
 	"github.com/ozkanozcan/ozsuite-go/laravelgo/lighthouse"
+	"go.laravel.com/auth"
 	"go.laravel.com/laraveltest"
 	"go.laravel.com/webtest"
 )
@@ -46,7 +47,7 @@ func (c *Client) WithEndpoint(path string) *Client {
 }
 
 // ActingAs runs requests as the user, like laraveltest's ActingAs.
-func (c *Client) ActingAs[U any](user *U) *Client {
+func (c *Client) ActingAs[U auth.Authenticatable](user *U) *Client {
 	next := *c
 	next.client = c.client.ActingAs(user)
 	return &next

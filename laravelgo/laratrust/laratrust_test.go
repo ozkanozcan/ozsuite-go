@@ -5,6 +5,7 @@ import (
 	"errors"
 	"os"
 	"path/filepath"
+	"strconv"
 	"sync/atomic"
 	"testing"
 	"time"
@@ -30,6 +31,10 @@ type User struct {
 	CreatedAt time.Time `json:"created_at"`
 	UpdatedAt time.Time `json:"updated_at"`
 }
+
+func (u User) AuthIdentifier() string    { return strconv.FormatInt(u.ID, 10) }
+func (u User) AuthPassword() string      { return "" }
+func (u User) AuthRememberToken() string { return "" }
 
 func (u User) LaratrustSubject() laratrust.Subject { return laratrust.User(u.ID) }
 

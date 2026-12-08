@@ -223,8 +223,8 @@ func TestCleanDeleteActions(t *testing.T) {
 func TestPostNeedsCSRFProtection(t *testing.T) {
 	dir := logs(t)
 	c := app(t, dir, map[string]string{"LOGVIEWER_ALLOW_DELETE": "true"}).WithHeader("Sec-Fetch-Site", "cross-site")
-	if res := c.Post("/log-viewer/delete", url.Values{"file": {"laravel-2026-12-03.log"}}); res.Status != 419 {
-		t.Errorf("status = %d, want 419", res.Status)
+	if res := c.Post("/log-viewer/delete", url.Values{"file": {"laravel-2026-12-03.log"}}); res.Status != 403 {
+		t.Errorf("status = %d, want 403", res.Status)
 	}
 	if !exists(t, dir, "laravel-2026-12-03.log") {
 		t.Error("a cross-site post must not delete")

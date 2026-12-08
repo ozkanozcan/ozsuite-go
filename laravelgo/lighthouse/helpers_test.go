@@ -6,6 +6,7 @@ import (
 	"os"
 	"path/filepath"
 	"runtime"
+	"strconv"
 	"strings"
 	"sync"
 	"testing"
@@ -58,6 +59,10 @@ type testUser struct {
 	Name  string `json:"name"`
 	Email string `json:"email"`
 }
+
+func (u testUser) AuthIdentifier() string    { return strconv.FormatInt(u.ID, 10) }
+func (u testUser) AuthPassword() string      { return "" }
+func (u testUser) AuthRememberToken() string { return "" }
 
 var migrations = []db.Migration{{
 	Name: "2026_01_01_000000_create_tables",

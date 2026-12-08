@@ -17,7 +17,7 @@ lives in this module.
 go get github.com/ozkanozcan/ozsuite-go/laravelgo/logviewer
 ```
 
-Requires Go 1.27 and Laravel Go v0.1.0. List the package in `bootstrap/app.go`:
+Requires Go 1.27 and Laravel Go v0.3.0. List the package in `bootstrap/app.go`:
 
 ```go
 import (

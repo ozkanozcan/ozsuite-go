@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"strconv"
 	"testing"
 
 	laravel "go.laravel.com"
@@ -31,6 +32,10 @@ type Item { id: ID! }
 type user struct {
 	ID int64 `json:"id"`
 }
+
+func (u user) AuthIdentifier() string    { return strconv.FormatInt(u.ID, 10) }
+func (u user) AuthPassword() string      { return "" }
+func (u user) AuthRememberToken() string { return "" }
 
 // recorder captures the failure of an assertion instead of failing the test.
 type recorder struct {

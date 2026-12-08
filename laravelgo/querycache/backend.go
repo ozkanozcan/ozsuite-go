@@ -29,12 +29,12 @@ func repository(ctx context.Context, name string) (b *backend, err error) {
 		return &backend{}, nil
 	}
 	defer func() {
-		// cache.Named panics for a store that is not defined.
+		// Resolving the lazy cache from cache.Use panics for a store that is not defined.
 		if r := recover(); r != nil {
 			err = fmt.Errorf("querycache: cache store %q: %v", name, r)
 		}
 	}()
-	return &backend{named: cache.Named(ctx, name)}, nil
+	return &backend{named: cache.Use(name).Resolve(ctx)}, nil
 }
 
 func (b *backend) Get(ctx context.Context, key string) (string, bool, error) {

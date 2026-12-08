@@ -21,7 +21,7 @@ instead of PHP classes.
 go get github.com/ozkanozcan/ozsuite-go/laravelgo/lighthouse
 ```
 
-Requires Go 1.27 and Laravel Go v0.1.0.
+Requires Go 1.27 and Laravel Go v0.3.0.
 
 ## Registration
 

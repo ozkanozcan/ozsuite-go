@@ -22,7 +22,7 @@ func named(ctx context.Context, cfg *Config) *cache.Cache {
 		return nil
 	}
 
-	return cache.Named(ctx, cfg.CacheStore)
+	return cache.Use(cfg.CacheStore)
 }
 
 func cacheGet[T any](ctx context.Context, cfg *Config, key string) (value T, ok bool) {

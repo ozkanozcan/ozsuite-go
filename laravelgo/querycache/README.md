@@ -18,7 +18,7 @@ lives in this module, the core does not depend on it. The Rust counterpart is th
 go get github.com/ozkanozcan/ozsuite-go/laravelgo/querycache
 ```
 
-Requires Go 1.27 and Laravel Go v0.1.0. Installing the package is optional: it reads the `QUERY_CACHE_*` defaults,
+Requires Go 1.27 and Laravel Go v0.3.0. Installing the package is optional: it reads the `QUERY_CACHE_*` defaults,
 adds the `query-cache:flush` command and registers the models whose cache flushes on writes. List it in
 `bootstrap/app.go`:
 
