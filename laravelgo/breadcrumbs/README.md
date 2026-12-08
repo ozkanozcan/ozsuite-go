@@ -15,7 +15,7 @@ framework code lives in this module, the core does not depend on it.
 go get github.com/ozkanozcan/ozsuite-go/laravelgo/breadcrumbs
 ```
 
-Requires Go 1.27 and Laravel Go v0.1.0.
+Requires Go 1.27 and Laravel Go v0.1.0 or newer; tested with v0.3.0.
 
 ## Define breadcrumbs
 

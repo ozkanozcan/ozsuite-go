@@ -11,6 +11,9 @@ by Mike Bronner and Antoine Corcy, which wraps [`willdurand/geocoder`](https://g
 William Durand; also the Go counterpart of the `laravel-geocoder` Rust crate. Thank you to the authors and maintainers.
 A community package, not an official Laravel package.
 
+**Laravel Go compatibility:** the adapter module [laravelgo/geocoder](../laravelgo/geocoder) requires Laravel Go v0.3.0
+since v0.1.1.
+
 ## Install
 
 ```shell

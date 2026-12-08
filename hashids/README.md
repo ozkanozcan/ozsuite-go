@@ -14,6 +14,9 @@ This is a community package, not an official Laravel package.
 Hashids is obfuscation, not encryption: do not use it to protect sensitive data. The newer [Sqids](https://sqids.org)
 algorithm fixes known Hashids weaknesses; use this package when ids must match an existing Hashids deployment.
 
+**Laravel Go compatibility:** the adapter module [laravelgo/hashids](../laravelgo/hashids) is tested with Laravel Go
+v0.3.0.
+
 ## Install
 
 ```shell

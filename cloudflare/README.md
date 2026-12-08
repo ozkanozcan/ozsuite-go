@@ -8,6 +8,9 @@ Karakuş, MIT licensed; its notice is in [NOTICE](NOTICE)).
 For Laravel Go (cache, commands, middleware, scheduler) use the adapter module, see
 [laravelgo/cloudflare](../laravelgo/cloudflare). This is a community package, not an official Laravel package.
 
+**Laravel Go compatibility:** the adapter module [laravelgo/cloudflare](../laravelgo/cloudflare) is tested with Laravel Go
+v0.3.0.
+
 ## Install
 
 ```shell

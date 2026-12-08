@@ -7,6 +7,9 @@ Laravel Go counterpart of [`hisorange/browser-detect`](https://github.com/hisora
 of the Rust crate `laravel-browser-detect`). A community package, not an official Laravel package. This is the
 framework-independent core; for Laravel Go use [laravelgo/browserdetect](../laravelgo/browserdetect).
 
+**Laravel Go compatibility:** the adapter module [laravelgo/browserdetect](../laravelgo/browserdetect) is tested with Laravel Go
+v0.3.0.
+
 ## Install
 
 ```shell

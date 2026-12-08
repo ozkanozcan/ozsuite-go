@@ -14,6 +14,9 @@ For Laravel Go (config, service, webhook route and event) use the adapter module
 see [laravelgo/paypal](../laravelgo/paypal). A Rust port with the same feature set exists as
 [`laravel-paypal-rest`](https://github.com/ozkanozcan/laravel-paypal-rest-rust).
 
+**Laravel Go compatibility:** the adapter module [laravelgo/paypal](../laravelgo/paypal) is tested with Laravel Go
+v0.3.0.
+
 ## Install
 
 ```shell

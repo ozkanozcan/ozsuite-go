@@ -8,6 +8,9 @@ only, no framework needed. Part of OzSuite for Go. It is the Go counterpart of t
 For Laravel Go use the adapter module, see [laravelgo/redirects](../laravelgo/redirects).
 This is a community package, not an official Laravel package.
 
+**Laravel Go compatibility:** the adapter module [laravelgo/redirects](../laravelgo/redirects) is tested with Laravel Go
+v0.3.0.
+
 ## Install
 
 ```shell

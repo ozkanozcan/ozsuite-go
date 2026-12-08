@@ -11,6 +11,9 @@ For Laravel Go (the session, template functions and middleware) use the adapter 
 message object, the store interface and the HTML of its two views. The session store and the `flash::message` view
 are in the Laravel Go adapter.
 
+**Laravel Go compatibility:** the adapter module [laravelgo/flash](../laravelgo/flash) is tested with Laravel Go
+v0.3.0.
+
 ## Install
 
 ```shell

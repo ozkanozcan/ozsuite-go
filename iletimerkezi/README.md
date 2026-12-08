@@ -6,6 +6,9 @@ Part of OzSuite for Go. It is the Go counterpart of the `laravel-iletimerkezi` R
 For Laravel Go notifications use the adapter module, see [laravelgo/iletimerkezi](../laravelgo/iletimerkezi).
 This is a community package, not an official Laravel package.
 
+**Laravel Go compatibility:** the adapter module [laravelgo/iletimerkezi](../laravelgo/iletimerkezi) is tested with Laravel Go
+v0.3.0.
+
 ## Install
 
 ```shell

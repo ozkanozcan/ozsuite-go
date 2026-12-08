@@ -11,6 +11,9 @@ The database is read by MaxMind's [`github.com/oschwald/geoip2-golang/v2`](https
 location, private address handling and the database updater. For Laravel Go use the adapter module, see
 [laravelgo/geoip](../laravelgo/geoip). This is a community package, not an official Laravel package.
 
+**Laravel Go compatibility:** the adapter module [laravelgo/geoip](../laravelgo/geoip) is tested with Laravel Go
+v0.3.0.
+
 ## Install
 
 ```shell

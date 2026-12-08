@@ -83,6 +83,8 @@ Go does.
 
 ## Laravel Go in one look
 
+Every adapter under `laravelgo/` is tested with Laravel Go v0.3.0.
+
 ```go
 // bootstrap/app.go
 Packages: []laravel.Package{

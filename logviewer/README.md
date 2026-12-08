@@ -8,6 +8,9 @@ contributors).
 For Laravel Go use the adapter module, see [laravelgo/logviewer](../laravelgo/logviewer).
 A community package, not an official Laravel package.
 
+**Laravel Go compatibility:** the adapter module [laravelgo/logviewer](../laravelgo/logviewer) requires Laravel Go v0.3.0
+since v0.1.1.
+
 ## Install
 
 ```shell

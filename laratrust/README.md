@@ -9,6 +9,9 @@ Garcia and contributors, MIT licensed; see `NOTICE`). For the Laravel Go databas
 view sharing and commands use the adapter module [laravelgo/laratrust](../laravelgo/laratrust). It is the Go
 counterpart of the `laravel-laratrust` Rust crate.
 
+**Laravel Go compatibility:** the adapter module [laravelgo/laratrust](../laravelgo/laratrust) requires Laravel Go v0.3.0
+since v0.1.1.
+
 ## Install
 
 ```shell

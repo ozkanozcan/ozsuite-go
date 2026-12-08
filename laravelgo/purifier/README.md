@@ -18,7 +18,7 @@ fields, a validation rule and helpers for form structs and model hooks.
 go get github.com/ozkanozcan/ozsuite-go/laravelgo/purifier
 ```
 
-Requires Go 1.27 and Laravel Go v0.1.0. List the package in `bootstrap/app.go`:
+Requires Go 1.27 and Laravel Go v0.1.0 or newer; tested with v0.3.0. List the package in `bootstrap/app.go`:
 
 ```go
 import (

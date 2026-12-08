@@ -15,6 +15,9 @@ The core is framework-free: it runs on `database/sql` and plain `net/http`. The 
 > Draft: this module is in development (phase 2 of the port). It implements 87 of Lighthouse's 97 applicable
 > directives; see [Coverage](#coverage).
 
+**Laravel Go compatibility:** the adapter module [laravelgo/lighthouse](../laravelgo/lighthouse) requires Laravel Go v0.3.0
+since v0.2.0.
+
 ## Install
 
 ```shell

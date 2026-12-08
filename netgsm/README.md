@@ -6,6 +6,9 @@ Part of OzSuite for Go. It is the Go counterpart of the `laravel-netgsm` Rust cr
 For Laravel Go notifications use the adapter module, see [laravelgo/netgsm](../laravelgo/netgsm).
 This is a community package, not an official Laravel package.
 
+**Laravel Go compatibility:** the adapter module [laravelgo/netgsm](../laravelgo/netgsm) is tested with Laravel Go
+v0.3.0.
+
 ## Install
 
 ```shell

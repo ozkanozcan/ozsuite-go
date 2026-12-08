@@ -11,6 +11,9 @@ A community package, not an official Laravel package.
 For Laravel Go (config from `.env`, service, template functions, response helpers, validation rule) use the adapter
 module, see [laravelgo/barcode](../laravelgo/barcode).
 
+**Laravel Go compatibility:** the adapter module [laravelgo/barcode](../laravelgo/barcode) is tested with Laravel Go
+v0.3.0.
+
 ## What does the work
 
 The bar and module patterns come from [`github.com/boombuler/barcode`](https://github.com/boombuler/barcode) (MIT), the
