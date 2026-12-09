@@ -25,6 +25,7 @@ To see every package working in one Laravel Go application, run the
 | WhatsApp Business Cloud API (notifications, webhooks) | [`whatsapp`](whatsapp) | [`laravelgo/whatsapp`](laravelgo/whatsapp) | - |
 | Twilio SMS, MMS, calls | [`twilio`](twilio) | [`laravelgo/twilio`](laravelgo/twilio) | `laravel-notification-channels/twilio` |
 | Firebase Cloud Messaging | [`fcm`](fcm) | [`laravelgo/fcm`](laravelgo/fcm) | `laravel-notification-channels/fcm` |
+| Web Push (VAPID, browser notifications) | [`webpush`](webpush) | [`laravelgo/webpush`](laravelgo/webpush) | `laravel-notification-channels/webpush` |
 | SendGrid mailer | [`sendgrid`](sendgrid) | [`laravelgo/sendgrid`](laravelgo/sendgrid) | `s-ichikawa/laravel-sendgrid-driver` |
 | Turkey provinces, districts, regions, postal codes | [`turkiye`](turkiye) | [`laravelgo/turkiye`](laravelgo/turkiye) | - |
 | Slugs for models | [`slug`](slug) | [`laravelgo/slug`](laravelgo/slug) | `spatie/laravel-sluggable`, `cviebrock/eloquent-sluggable` |

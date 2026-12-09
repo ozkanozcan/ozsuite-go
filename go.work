@@ -66,6 +66,7 @@ use (
 	./laravelgo/turkiye
 	./laravelgo/twilio
 	./laravelgo/uuid
+	./laravelgo/webpush
 	./laravelgo/whatsapp
 	./laravelgo/xssprotection
 	./lighthouse
@@ -94,6 +95,7 @@ use (
 	./twilio
 	./uuid
 	./whatsapp
+	./webpush
 	./xssprotection
 )
 
@@ -171,3 +173,5 @@ replace github.com/ozkanozcan/ozsuite-go/openai v0.0.0 => ./openai
 replace github.com/ozkanozcan/ozsuite-go/lighthouse v0.0.0 => ./lighthouse
 
 replace github.com/ozkanozcan/ozsuite-go/mollie v0.0.0 => ./mollie
+
+replace github.com/ozkanozcan/ozsuite-go/webpush v0.0.0 => ./webpush
