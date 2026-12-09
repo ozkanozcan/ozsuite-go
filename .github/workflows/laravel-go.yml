@@ -1,0 +1,69 @@
+name: Laravel Go compatibility
+
+# Runs every adapter under laravelgo/ against a fixed Laravel Go release, outside the workspace,
+# so each module resolves its dependencies the way an application does.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  core:
+    name: Core modules
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.27"
+          cache: false
+      - name: Vet and test every core module
+        run: |
+          set -euo pipefail
+          for mod in */go.mod; do
+            dir="$(dirname "$mod")"
+            echo "::group::$dir"
+            (cd "$dir" && go vet ./... && go test -count=1 ./...)
+            echo "::endgroup::"
+          done
+
+  adapters:
+    name: Adapters on Laravel Go ${{ matrix.laravel }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        laravel: ["v0.3.0"]
+    env:
+      GOWORK: "off"
+      GOFLAGS: "-mod=mod"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.27"
+          cache: false
+      - name: Vet and test every adapter
+        run: |
+          set -euo pipefail
+          failed=""
+          for mod in laravelgo/*/go.mod; do
+            dir="$(dirname "$mod")"
+            echo "::group::$dir"
+            if (cd "$dir" && go get "go.laravel.com@${{ matrix.laravel }}" && go mod tidy \
+                && go list -m go.laravel.com && go vet ./... && go test -count=1 ./...); then
+              echo "ok $dir"
+            else
+              failed="$failed $dir"
+            fi
+            echo "::endgroup::"
+          done
+          if [ -n "$failed" ]; then
+            echo "Failed:$failed"
+            exit 1
+          fi
+          echo "All adapters pass on Laravel Go ${{ matrix.laravel }}."
