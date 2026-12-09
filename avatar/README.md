@@ -7,8 +7,8 @@ MIT licensed) and of the `laravel-initials-avatar` Rust crate, with the same con
 
 A community package, not an official Laravel package.
 
-**Laravel Go compatibility:** the adapter module [laravelgo/avatar](../laravelgo/avatar) is tested with Laravel Go
-v0.3.0.
+**Laravel Go compatibility:** the adapter module [laravelgo/avatar](../laravelgo/avatar) requires Laravel Go v0.3.0
+since v0.1.1.
 
 ## Install
 

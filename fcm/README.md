@@ -8,8 +8,8 @@ of the PHP package [`laravel-notification-channels/fcm`](https://github.com/lara
 For Laravel Go notifications use the adapter module, see [laravelgo/fcm](../laravelgo/fcm).
 This is a community package, not an official Laravel package.
 
-**Laravel Go compatibility:** the adapter module [laravelgo/fcm](../laravelgo/fcm) is tested with Laravel Go
-v0.3.0.
+**Laravel Go compatibility:** the adapter module [laravelgo/fcm](../laravelgo/fcm) requires Laravel Go v0.3.0
+since v0.1.1.
 
 ## Install
 

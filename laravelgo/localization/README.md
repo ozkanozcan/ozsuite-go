@@ -12,7 +12,7 @@ A community package, not an official Laravel package. Laravel Go is pre-1.0, so 
 go get github.com/ozkanozcan/ozsuite-go/laravelgo/localization
 ```
 
-Requires Go 1.27 and Laravel Go v0.1.0 or newer; tested with v0.3.0.
+Requires Go 1.27 and Laravel Go v0.3.0.
 
 ```go
 pkg := localization.New(func(cfg *localization.Config) {

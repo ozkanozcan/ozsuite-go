@@ -20,7 +20,7 @@ column), a slug history table.
 go get github.com/ozkanozcan/ozsuite-go/laravelgo/slug
 ```
 
-Requires Go 1.27 and Laravel Go v0.1.0 or newer; tested with v0.3.0. Installing the package is optional, it only reads the `SLUG_*` defaults
+Requires Go 1.27 and Laravel Go v0.3.0. Installing the package is optional, it only reads the `SLUG_*` defaults
 from the environment. List it in `bootstrap/app.go`:
 
 ```go

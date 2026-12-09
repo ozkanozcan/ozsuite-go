@@ -14,7 +14,7 @@ lives in this module, the core does not depend on it. This package is not affili
 go get github.com/ozkanozcan/ozsuite-go/laravelgo/mollie
 ```
 
-Requires Go 1.27 and Laravel Go v0.1.0 or newer; tested with v0.3.0. List the package in `bootstrap/app.go` (Laravel Go has no package
+Requires Go 1.27 and Laravel Go v0.3.0. List the package in `bootstrap/app.go` (Laravel Go has no package
 auto-discovery, which is what the PHP service provider's registration becomes):
 
 ```go

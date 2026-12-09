@@ -7,8 +7,8 @@ Standard library only, no framework needed. Part of OzSuite for Go. It is the Go
 For Laravel Go notifications use the adapter module, see [laravelgo/whatsapp](../laravelgo/whatsapp).
 This is a community package, not an official Laravel package.
 
-**Laravel Go compatibility:** the adapter module [laravelgo/whatsapp](../laravelgo/whatsapp) is tested with Laravel Go
-v0.3.0.
+**Laravel Go compatibility:** the adapter module [laravelgo/whatsapp](../laravelgo/whatsapp) requires Laravel Go v0.3.0
+since v0.2.1.
 
 ## Install
 

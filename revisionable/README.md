@@ -8,8 +8,8 @@ OzSuite for Go. It is the Go counterpart of the `laravel-revisionable` Rust crat
 Chris Duell and Venture Craft, MIT licensed). A community package, not an official Laravel package. The adapter that
 stores revisions for Laravel Go models is [laravelgo/revisionable](../laravelgo/revisionable).
 
-**Laravel Go compatibility:** the adapter module [laravelgo/revisionable](../laravelgo/revisionable) is tested with Laravel Go
-v0.3.0.
+**Laravel Go compatibility:** the adapter module [laravelgo/revisionable](../laravelgo/revisionable) requires Laravel Go v0.3.0
+since v0.1.1.
 
 ## Install
 

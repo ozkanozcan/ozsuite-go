@@ -13,8 +13,8 @@ A community package, not an official Laravel package.
 
 For Laravel Go models and query builders use the adapter module, see [laravelgo/trend](../laravelgo/trend).
 
-**Laravel Go compatibility:** the adapter module [laravelgo/trend](../laravelgo/trend) is tested with Laravel Go
-v0.3.0.
+**Laravel Go compatibility:** the adapter module [laravelgo/trend](../laravelgo/trend) requires Laravel Go v0.3.0
+since v0.1.1.
 
 ## Install
 

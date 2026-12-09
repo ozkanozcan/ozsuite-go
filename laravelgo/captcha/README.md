@@ -15,7 +15,7 @@ Laravel Go is pre-1.0, so its API may change; all framework code lives in this m
 go get github.com/ozkanozcan/ozsuite-go/laravelgo/captcha
 ```
 
-Requires Go 1.27 and Laravel Go v0.1.0 or newer; tested with v0.3.0. List the package in `bootstrap/app.go`:
+Requires Go 1.27 and Laravel Go v0.3.0. List the package in `bootstrap/app.go`:
 
 ```go
 import (

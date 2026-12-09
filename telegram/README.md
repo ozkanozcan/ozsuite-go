@@ -6,8 +6,8 @@ Part of OzSuite for Go. It is the Go counterpart of the `laravel-telegram` Rust 
 For Laravel Go notifications use the adapter module, see [laravelgo/telegram](../laravelgo/telegram).
 This is a community package, not an official Laravel package.
 
-**Laravel Go compatibility:** the adapter module [laravelgo/telegram](../laravelgo/telegram) is tested with Laravel Go
-v0.3.0.
+**Laravel Go compatibility:** the adapter module [laravelgo/telegram](../laravelgo/telegram) requires Laravel Go v0.3.0
+since v0.2.2.
 
 ## Install
 

@@ -10,8 +10,8 @@ rows from a database lives in the adapter module [laravelgo/seedgen](../laravelg
 
 A community package, not an official Laravel package.
 
-**Laravel Go compatibility:** the adapter module [laravelgo/seedgen](../laravelgo/seedgen) is tested with Laravel Go
-v0.3.0.
+**Laravel Go compatibility:** the adapter module [laravelgo/seedgen](../laravelgo/seedgen) requires Laravel Go v0.3.0
+since v0.1.1.
 
 ## Install
 

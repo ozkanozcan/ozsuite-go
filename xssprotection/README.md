@@ -12,8 +12,8 @@ sanitizer built on [`bluemonday`](https://github.com/microcosm-cc/bluemonday): m
 passes; scripts, event handlers, `javascript:` links, comments and unknown tags are removed. Invisible control
 characters and Blade echo statements are removed as in the PHP package.
 
-**Laravel Go compatibility:** the adapter module [laravelgo/xssprotection](../laravelgo/xssprotection) is tested with Laravel Go
-v0.3.0.
+**Laravel Go compatibility:** the adapter module [laravelgo/xssprotection](../laravelgo/xssprotection) requires Laravel Go v0.3.0
+since v0.1.1.
 
 ## Install
 

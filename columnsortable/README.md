@@ -7,8 +7,8 @@ Laravel Go counterpart of [kyslik/column-sortable](https://github.com/Kyslik/col
 MIT licensed; and of the Rust crate `laravel-column-sortable`). A community package, not an official Laravel package.
 The core needs only the standard library; for Laravel Go use [laravelgo/columnsortable](../laravelgo/columnsortable).
 
-**Laravel Go compatibility:** the adapter module [laravelgo/columnsortable](../laravelgo/columnsortable) is tested with Laravel Go
-v0.3.0.
+**Laravel Go compatibility:** the adapter module [laravelgo/columnsortable](../laravelgo/columnsortable) requires Laravel Go v0.3.0
+since v0.1.1.
 
 ## Install
 

@@ -7,8 +7,8 @@ package [`s-ichikawa/laravel-sendgrid-driver`](https://github.com/s-ichikawa/lar
 For Laravel Go mail use the adapter module, see [laravelgo/sendgrid](../laravelgo/sendgrid).
 This is a community package, not an official Laravel package.
 
-**Laravel Go compatibility:** the adapter module [laravelgo/sendgrid](../laravelgo/sendgrid) is tested with Laravel Go
-v0.3.0.
+**Laravel Go compatibility:** the adapter module [laravelgo/sendgrid](../laravelgo/sendgrid) requires Laravel Go v0.3.0
+since v0.1.1.
 
 ## Install
 

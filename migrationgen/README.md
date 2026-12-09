@@ -12,8 +12,8 @@ package.
 In a Laravel Go application use the adapter, [laravelgo/migrationgen](../laravelgo/migrationgen): it adds the
 `migrate:generate` command, the configuration and a `Database` for framework connections.
 
-**Laravel Go compatibility:** the adapter module [laravelgo/migrationgen](../laravelgo/migrationgen) is tested with Laravel Go
-v0.3.0.
+**Laravel Go compatibility:** the adapter module [laravelgo/migrationgen](../laravelgo/migrationgen) requires Laravel Go v0.3.0
+since v0.1.1.
 
 ## Install
 

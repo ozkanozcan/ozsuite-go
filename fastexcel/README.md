@@ -12,8 +12,8 @@ xlsx is read and written with [`github.com/xuri/excelize/v2`](https://github.com
 a small parser and writer in this module (any delimiter, enclosure and charset), ods uses `archive/zip` and
 `encoding/xml` from the standard library.
 
-**Laravel Go compatibility:** the adapter module [laravelgo/fastexcel](../laravelgo/fastexcel) is tested with Laravel Go
-v0.3.0.
+**Laravel Go compatibility:** the adapter module [laravelgo/fastexcel](../laravelgo/fastexcel) requires Laravel Go v0.3.0
+since v0.1.1.
 
 ## Install
 

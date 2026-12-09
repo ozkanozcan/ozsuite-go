@@ -13,8 +13,8 @@ engine and uniqueness logic (separator, max length, reserved slugs, unique suffi
 strategy). Model traits, route binding and multiple slug columns per model are not part of the core; the adapter
 covers the model side for Laravel Go.
 
-**Laravel Go compatibility:** the adapter module [laravelgo/slug](../laravelgo/slug) is tested with Laravel Go
-v0.3.0.
+**Laravel Go compatibility:** the adapter module [laravelgo/slug](../laravelgo/slug) requires Laravel Go v0.3.0
+since v0.1.1.
 
 ## Install
 

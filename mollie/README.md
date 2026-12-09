@@ -13,8 +13,8 @@ For Laravel Go (config, service, webhook routes, event, command) use the adapter
 see [laravelgo/mollie](../laravelgo/mollie). A Rust port exists as
 [`laravel-mollie`](https://github.com/ozkanozcan/laravel-mollie-rust).
 
-**Laravel Go compatibility:** the adapter module [laravelgo/mollie](../laravelgo/mollie) is tested with Laravel Go
-v0.3.0.
+**Laravel Go compatibility:** the adapter module [laravelgo/mollie](../laravelgo/mollie) requires Laravel Go v0.3.0
+since v0.1.1.
 
 ## Install
 

@@ -12,8 +12,8 @@ Holidays are computed from rules (fixed dates, nth weekdays, Western and Orthodo
 substitute days), not copied from data files. The only embedded dates are the Islamic feasts Turkiye observes, from the
 table the Presidency of Religious Affairs (Diyanet) publishes.
 
-**Laravel Go compatibility:** the adapter module [laravelgo/holidays](../laravelgo/holidays) is tested with Laravel Go
-v0.3.0.
+**Laravel Go compatibility:** the adapter module [laravelgo/holidays](../laravelgo/holidays) requires Laravel Go v0.3.0
+since v0.1.1.
 
 ## Install
 

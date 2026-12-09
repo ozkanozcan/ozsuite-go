@@ -83,7 +83,7 @@ Go does.
 
 ## Laravel Go in one look
 
-Every adapter under `laravelgo/` is tested with Laravel Go v0.3.0 on each push:
+Every adapter under `laravelgo/` requires Laravel Go v0.3.0 and is tested with it on each push:
 [![Laravel Go compatibility](https://github.com/ozkanozcan/ozsuite-go/actions/workflows/laravel-go.yml/badge.svg)](https://github.com/ozkanozcan/ozsuite-go/actions/workflows/laravel-go.yml)
 The [demo application](https://github.com/ozkanozcan/ozsuite-go-demo) runs 44 of them together on the same release.
 

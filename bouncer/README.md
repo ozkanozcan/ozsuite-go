@@ -7,8 +7,8 @@ Joseph Silber and contributors. Standard library only. Part of OzSuite for Go, a
 For Laravel Go (SQL store, migration, `bouncer:clean`, middleware) use the adapter module
 [laravelgo/bouncer](../laravelgo/bouncer).
 
-**Laravel Go compatibility:** the adapter module [laravelgo/bouncer](../laravelgo/bouncer) is tested with Laravel Go
-v0.3.0.
+**Laravel Go compatibility:** the adapter module [laravelgo/bouncer](../laravelgo/bouncer) requires Laravel Go v0.3.0
+since v0.1.1.
 
 ## Install
 

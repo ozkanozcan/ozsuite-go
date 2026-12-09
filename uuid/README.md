@@ -11,8 +11,8 @@ the casts and the binary migration helpers). The Laravel Go integration lives in
 
 This is a community package, not an official Laravel package.
 
-**Laravel Go compatibility:** the adapter module [laravelgo/uuid](../laravelgo/uuid) is tested with Laravel Go
-v0.3.0.
+**Laravel Go compatibility:** the adapter module [laravelgo/uuid](../laravelgo/uuid) requires Laravel Go v0.3.0
+since v0.1.1.
 
 ## Install
 

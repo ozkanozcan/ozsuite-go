@@ -4,8 +4,8 @@ Turkish administrative address data for Go: the 81 provinces (il) with plate cod
 
 This is a community package, not an official Laravel package. It is not affiliated with PTT.
 
-**Laravel Go compatibility:** the adapter module [laravelgo/turkiye](../laravelgo/turkiye) is tested with Laravel Go
-v0.3.0.
+**Laravel Go compatibility:** the adapter module [laravelgo/turkiye](../laravelgo/turkiye) requires Laravel Go v0.3.0
+since v0.1.1.
 
 ## Install
 

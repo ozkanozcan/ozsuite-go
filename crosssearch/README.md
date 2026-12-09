@@ -11,8 +11,8 @@ notice is in [NOTICE](NOTICE).
 A community package, not an official Laravel package. For Laravel Go models, scopes, relations and the framework's
 paginator use the adapter module [`laravelgo/crosssearch`](../laravelgo/crosssearch).
 
-**Laravel Go compatibility:** the adapter module [laravelgo/crosssearch](../laravelgo/crosssearch) is tested with Laravel Go
-v0.3.0.
+**Laravel Go compatibility:** the adapter module [laravelgo/crosssearch](../laravelgo/crosssearch) requires Laravel Go v0.3.0
+since v0.1.1.
 
 ## Install
 

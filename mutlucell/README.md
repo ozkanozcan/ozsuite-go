@@ -7,8 +7,8 @@ community package and is not affiliated with Mutlucell.
 For Laravel Go notifications use the adapter module, see [laravelgo/mutlucell](../laravelgo/mutlucell).
 This is a community package, not an official Laravel package.
 
-**Laravel Go compatibility:** the adapter module [laravelgo/mutlucell](../laravelgo/mutlucell) is tested with Laravel Go
-v0.3.0.
+**Laravel Go compatibility:** the adapter module [laravelgo/mutlucell](../laravelgo/mutlucell) requires Laravel Go v0.3.0
+since v0.1.1.
 
 ## Install
 

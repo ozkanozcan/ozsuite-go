@@ -12,8 +12,8 @@ Turnstile) and of the `laravel-captcha` Rust crate.
 For Laravel Go (validation rule, middleware, view functions) use the adapter module,
 see [laravelgo/captcha](../laravelgo/captcha). This is a community package, not an official Laravel package.
 
-**Laravel Go compatibility:** the adapter module [laravelgo/captcha](../laravelgo/captcha) is tested with Laravel Go
-v0.3.0.
+**Laravel Go compatibility:** the adapter module [laravelgo/captcha](../laravelgo/captcha) requires Laravel Go v0.3.0
+since v0.2.2.
 
 ## Install
 
