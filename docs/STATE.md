@@ -1,6 +1,7 @@
 # Durum
 
 ## Şu an
+2026-12-19: Laravel Go v0.4.0 desteği. 48 adaptör v0.4.0'a bağlandı (modelfilter'da WhereHas -> HasWhere), her biri bir yama sürümü aldı (laravelgo/<p>/ önceki+0.0.1), proxy'de doğrulandı. CI matrisi v0.4.0. Demo (ozsuite-go-demo#1) birleşti ve godemo.ozkanozcan.com'da canlı.
 43 paket x (çekirdek + Laravel Go adaptörü) = 86 modül yayında, public depo
 `github.com/ozkanozcan/ozsuite-go`. Sürümler: telegram ve captcha v0.2.1, purifier v0.1.1, whatsapp ve barcode v0.2.0,
 diğerleri v0.1.0. 2026-12-03'te eklenenler: paypal, trend, seedgen, migrationgen;
