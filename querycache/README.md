@@ -9,7 +9,7 @@ any `Backend`. The Laravel Go adapter is [laravelgo/querycache](../laravelgo/que
 
 A community package, not an official Laravel package.
 
-**Laravel Go compatibility:** the adapter module [laravelgo/querycache](../laravelgo/querycache) requires Laravel Go v0.3.0
+**Laravel Go compatibility:** the adapter module [laravelgo/querycache](../laravelgo/querycache) requires Laravel Go v0.4.0
 since v0.1.1.
 
 ## Install

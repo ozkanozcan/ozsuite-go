@@ -70,7 +70,7 @@ func (s *RelationSpec[R]) AddRelated(local func(*Input) func(*model.Builder[R]) 
 func WhereHas[T, R any](f *Filter[T], name, relation string, spec *RelationSpec[R]) *Filter[T] {
 	always := spec.setup != nil || len(spec.locals) > 0
 	r := core.NewRelation(name, func(q *model.Builder[T], related, input *Input) *model.Builder[T] {
-		return q.WhereHas(relation, func(sub *model.Builder[R]) *model.Builder[R] {
+		return q.HasWhere(relation, func(sub *model.Builder[R]) *model.Builder[R] {
 			if spec.setup != nil {
 				sub = spec.setup(sub)
 			}

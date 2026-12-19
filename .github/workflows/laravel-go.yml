@@ -37,7 +37,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        laravel: ["v0.3.0"]
+        laravel: ["v0.4.0"]
     env:
       GOWORK: "off"
       GOFLAGS: "-mod=mod"

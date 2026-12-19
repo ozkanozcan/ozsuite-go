@@ -10,7 +10,7 @@ community package, not an official Laravel package.
 **PHP counterpart:** [kalnoy/nestedset](https://github.com/lazychaser/laravel-nestedset) by Alexander Kalnoy
 (see NOTICE). This module is its algorithmic part.
 
-**Laravel Go compatibility:** the adapter module [laravelgo/nestedset](../laravelgo/nestedset) requires Laravel Go v0.3.0
+**Laravel Go compatibility:** the adapter module [laravelgo/nestedset](../laravelgo/nestedset) requires Laravel Go v0.4.0
 since v0.1.1.
 
 ## Install

@@ -4,7 +4,7 @@ go 1.27
 
 require (
 	github.com/ozkanozcan/ozsuite-go/purifier v0.1.1
-	go.laravel.com v0.3.0
+	go.laravel.com v0.4.0
 )
 
 require (

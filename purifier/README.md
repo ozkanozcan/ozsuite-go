@@ -15,7 +15,7 @@ see [laravelgo/purifier](../laravelgo/purifier).
 
 This is a community package, not an official Laravel package.
 
-**Laravel Go compatibility:** the adapter module [laravelgo/purifier](../laravelgo/purifier) requires Laravel Go v0.3.0
+**Laravel Go compatibility:** the adapter module [laravelgo/purifier](../laravelgo/purifier) requires Laravel Go v0.4.0
 since v0.1.2.
 
 ## Install

@@ -11,7 +11,7 @@ For Laravel Go (validation rule, `disposable:update` command, scheduler, cache) 
 [laravelgo/disposableemail](../laravelgo/disposableemail).
 A community package, not an official Laravel package.
 
-**Laravel Go compatibility:** the adapter module [laravelgo/disposableemail](../laravelgo/disposableemail) requires Laravel Go v0.3.0
+**Laravel Go compatibility:** the adapter module [laravelgo/disposableemail](../laravelgo/disposableemail) requires Laravel Go v0.4.0
 since v0.1.1.
 
 ## Install
