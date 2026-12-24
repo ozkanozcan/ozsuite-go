@@ -1,6 +1,7 @@
 package fcm_test
 
 import (
+	"context"
 	"crypto/rand"
 	"crypto/rsa"
 	"crypto/x509"
@@ -170,14 +171,14 @@ func activated() fcm.Message {
 // accountActivated pushes to the user's devices.
 type accountActivated struct{ Project string }
 
-func (n accountActivated) Messages(*user) (notification.Messages, error) {
+func (n accountActivated) Messages(context.Context, *user) (notification.Messages, error) {
 	return notification.Messages{Channels: []any{activated().WithProject(n.Project)}}, nil
 }
 
 // blogCreated pushes to a topic: the user's own, or the message's.
 type blogCreated struct{}
 
-func (blogCreated) Messages(*user) (notification.Messages, error) {
+func (blogCreated) Messages(context.Context, *user) (notification.Messages, error) {
 	msg := fcm.NewMessage().WithNotification("New post", "Read it now").WithTopic("message-topic")
 
 	return notification.Messages{Channels: []any{fcm.ForTopic(msg)}}, nil
@@ -185,13 +186,13 @@ func (blogCreated) Messages(*user) (notification.Messages, error) {
 
 type onDemand struct{}
 
-func (onDemand) Messages(notification.Routes) (notification.Messages, error) {
+func (onDemand) Messages(context.Context, notification.Routes) (notification.Messages, error) {
 	return notification.Messages{Channels: []any{activated(), fcm.ForTopic(activated().WithTopic("fallback"))}}, nil
 }
 
 type empty struct{}
 
-func (empty) Messages(*user) (notification.Messages, error) {
+func (empty) Messages(context.Context, *user) (notification.Messages, error) {
 	return notification.Messages{Channels: []any{fcm.NewMessage()}}, nil
 }
 
@@ -487,7 +488,7 @@ func TestTheTopicChannelUsesAConditionAndReportsFailures(t *testing.T) {
 
 type conditionNotice struct{ message fcm.TopicMessage }
 
-func (n conditionNotice) Messages(*user) (notification.Messages, error) {
+func (n conditionNotice) Messages(context.Context, *user) (notification.Messages, error) {
 	return notification.Messages{Channels: []any{n.message}}, nil
 }
 

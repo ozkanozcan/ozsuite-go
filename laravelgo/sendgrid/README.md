@@ -13,7 +13,7 @@ pre-1.0, so its API may change; all framework code lives in this module, the cor
 go get github.com/ozkanozcan/ozsuite-go/laravelgo/sendgrid
 ```
 
-Requires Go 1.27 and Laravel Go v0.4.0. List the package in `bootstrap/app.go`:
+Requires Go 1.27 and Laravel Go v0.5.0. List the package in `bootstrap/app.go`:
 
 ```go
 import (
@@ -69,7 +69,7 @@ needs no body.
 queued:
 
 ```go
-func (m Welcome) Build() mail.Message {
+func (m Welcome) Build(ctx context.Context) mail.Message {
 	return mail.Message{
 		Subject: "Welcome",
 		Options: []mail.TransportOption{sendgrid.Options{

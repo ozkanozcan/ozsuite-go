@@ -8,7 +8,7 @@ counterpart of the `laravel-twilio` Rust crate and of the PHP package
 For Laravel Go notifications use the adapter module, see [laravelgo/twilio](../laravelgo/twilio).
 This is a community package, not an official Laravel package.
 
-**Laravel Go compatibility:** the adapter module [laravelgo/twilio](../laravelgo/twilio) requires Laravel Go v0.4.0
+**Laravel Go compatibility:** the adapter module [laravelgo/twilio](../laravelgo/twilio) requires Laravel Go v0.5.0
 since v0.1.1.
 
 ## Install

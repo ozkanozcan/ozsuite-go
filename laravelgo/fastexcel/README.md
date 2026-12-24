@@ -16,7 +16,7 @@ lives in this module, the core does not depend on it.
 go get github.com/ozkanozcan/ozsuite-go/laravelgo/fastexcel
 ```
 
-Requires Go 1.27 and Laravel Go v0.4.0. List the package in `bootstrap/app.go`:
+Requires Go 1.27 and Laravel Go v0.5.0. List the package in `bootstrap/app.go`:
 
 ```go
 import (

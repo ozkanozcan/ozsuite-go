@@ -14,7 +14,7 @@ framework code lives in this module, the core does not depend on it.
 go get github.com/ozkanozcan/ozsuite-go/laravelgo/webpush
 ```
 
-Requires Go 1.27 and Laravel Go v0.4.0. List the package in `bootstrap/app.go`:
+Requires Go 1.27 and Laravel Go v0.5.0. List the package in `bootstrap/app.go`:
 
 ```go
 import (
@@ -118,7 +118,7 @@ A notification adds a `webpush.Message` (`WebPushMessage` in PHP) to its `Channe
 
 ```go
 // notifications/account_approved.go
-func (n AccountApproved) Messages(user *models.User) (notification.Messages, error) {
+func (n AccountApproved) Messages(ctx context.Context, user *models.User) (notification.Messages, error) {
 	message := webpush.NewMessage().
 		WithTitle("Approved!").
 		WithIcon("/approved-icon.png").

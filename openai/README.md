@@ -7,7 +7,7 @@ Laravel Go counterpart of [`openai-php/laravel`](https://github.com/openai-php/l
 A community package, not an official Laravel package. The core uses only the Go standard library; the Laravel Go
 adapter is [`laravelgo/openai`](../laravelgo/openai).
 
-**Laravel Go compatibility:** the adapter module [laravelgo/openai](../laravelgo/openai) requires Laravel Go v0.4.0
+**Laravel Go compatibility:** the adapter module [laravelgo/openai](../laravelgo/openai) requires Laravel Go v0.5.0
 since v0.1.1.
 
 ## Install

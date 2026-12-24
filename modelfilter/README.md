@@ -8,7 +8,7 @@ official Laravel package.
 MIT). Written from the package's public behavior; no code was copied. For Laravel Go models, relation filters,
 pagination and the `model:filter` command use [laravelgo/modelfilter](../laravelgo/modelfilter).
 
-**Laravel Go compatibility:** the adapter module [laravelgo/modelfilter](../laravelgo/modelfilter) requires Laravel Go v0.4.0
+**Laravel Go compatibility:** the adapter module [laravelgo/modelfilter](../laravelgo/modelfilter) requires Laravel Go v0.5.0
 since v0.1.1.
 
 ## Install

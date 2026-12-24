@@ -12,7 +12,7 @@ framework code lives in this module, the core does not depend on it.
 go get github.com/ozkanozcan/ozsuite-go/laravelgo/telegram
 ```
 
-Requires Go 1.27 and Laravel Go v0.4.0. List the package in `bootstrap/app.go`:
+Requires Go 1.27 and Laravel Go v0.5.0. List the package in `bootstrap/app.go`:
 
 ```go
 import (
@@ -65,7 +65,7 @@ The notifiable implements `telegram.Notifiable`, and a notification adds a `tele
 func (u User) TelegramChatID() string { return u.TelegramChat }
 
 // notifications/invoice_paid.go
-func (n InvoicePaid) Messages(user *models.User) (notification.Messages, error) {
+func (n InvoicePaid) Messages(ctx context.Context, user *models.User) (notification.Messages, error) {
 	return notification.Messages{
 		Channels: []any{
 			telegram.NewMessage(fmt.Sprintf("<b>Invoice #%d</b> is paid, %s.", n.ID, user.Name)).

@@ -13,7 +13,7 @@ in the adapter module, see [laravelgo/qrcode](../laravelgo/qrcode).
 
 This is a community package, not an official Laravel package.
 
-**Laravel Go compatibility:** the adapter module [laravelgo/qrcode](../laravelgo/qrcode) requires Laravel Go v0.4.0
+**Laravel Go compatibility:** the adapter module [laravelgo/qrcode](../laravelgo/qrcode) requires Laravel Go v0.5.0
 since v0.1.1.
 
 ## Install

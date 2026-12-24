@@ -10,7 +10,7 @@ it wraps, [`minishlink/web-push`](https://github.com/web-push-libs/web-push-php)
 For Laravel Go notifications use the adapter module, see [laravelgo/webpush](../laravelgo/webpush).
 This is a community package, not an official Laravel package.
 
-**Laravel Go compatibility:** the adapter module [laravelgo/webpush](../laravelgo/webpush) requires Laravel Go v0.4.0
+**Laravel Go compatibility:** the adapter module [laravelgo/webpush](../laravelgo/webpush) requires Laravel Go v0.5.0
 since v0.1.0.
 
 ## Install

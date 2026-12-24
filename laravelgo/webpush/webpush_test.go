@@ -182,7 +182,7 @@ func subscribe(t testing.TB, ctx context.Context, user *User, endpoint string, b
 
 type accountApproved struct{}
 
-func (accountApproved) Messages(*User) (notification.Messages, error) {
+func (accountApproved) Messages(context.Context, *User) (notification.Messages, error) {
 	message := webpush.NewMessage().
 		WithTitle("Approved!").
 		WithIcon("/approved-icon.png").
@@ -195,7 +195,7 @@ func (accountApproved) Messages(*User) (notification.Messages, error) {
 
 type declarativeApproved struct{}
 
-func (declarativeApproved) Messages(*User) (notification.Messages, error) {
+func (declarativeApproved) Messages(context.Context, *User) (notification.Messages, error) {
 	message := webpush.NewDeclarativeMessage().
 		WithTitle("Approved!").
 		WithAction("View account", "view_account", "https://myapp.com/accounts").
@@ -451,7 +451,7 @@ func TestDeclarativeChannel(t *testing.T) {
 
 type invalidDeclarative struct{}
 
-func (invalidDeclarative) Messages(*User) (notification.Messages, error) {
+func (invalidDeclarative) Messages(context.Context, *User) (notification.Messages, error) {
 	return notification.Messages{Channels: []any{webpush.NewDeclarativeMessage().WithTitle("No navigate")}}, nil
 }
 
@@ -495,7 +495,7 @@ func TestLegacyEncodingIsSentAsAES128GCM(t *testing.T) {
 
 type onDemand struct{}
 
-func (onDemand) Messages(notification.Routes) (notification.Messages, error) {
+func (onDemand) Messages(context.Context, notification.Routes) (notification.Messages, error) {
 	return notification.Messages{Channels: []any{webpush.NewMessage().WithTitle("Hello team")}}, nil
 }
 

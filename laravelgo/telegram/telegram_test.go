@@ -1,6 +1,7 @@
 package telegram_test
 
 import (
+	"context"
 	"encoding/json"
 	"errors"
 	"io"
@@ -99,7 +100,7 @@ type invoicePaid struct {
 	To string
 }
 
-func (n invoicePaid) Messages(*user) (notification.Messages, error) {
+func (n invoicePaid) Messages(context.Context, *user) (notification.Messages, error) {
 	return notification.Messages{Channels: []any{
 		telegram.NewMessage("<b>Invoice paid</b>").WithTo(n.To).WithButton("View", "https://example.com/invoices"),
 	}}, nil
@@ -107,7 +108,7 @@ func (n invoicePaid) Messages(*user) (notification.Messages, error) {
 
 type emptyMessage struct{}
 
-func (emptyMessage) Messages(*user) (notification.Messages, error) {
+func (emptyMessage) Messages(context.Context, *user) (notification.Messages, error) {
 	return notification.Messages{Channels: []any{telegram.Message{}}}, nil
 }
 

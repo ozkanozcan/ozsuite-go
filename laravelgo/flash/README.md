@@ -20,7 +20,7 @@ key, the message fields, and the markup of the `flash::message` and `flash::moda
 go get github.com/ozkanozcan/ozsuite-go/laravelgo/flash
 ```
 
-Requires Go 1.27 and Laravel Go v0.4.0. List the package in `bootstrap/app.go`:
+Requires Go 1.27 and Laravel Go v0.5.0. List the package in `bootstrap/app.go`:
 
 ```go
 import (

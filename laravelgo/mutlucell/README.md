@@ -12,7 +12,7 @@ framework code lives in this module, the core does not depend on it.
 go get github.com/ozkanozcan/ozsuite-go/laravelgo/mutlucell
 ```
 
-Requires Go 1.27 and Laravel Go v0.4.0. List the package in `bootstrap/app.go`:
+Requires Go 1.27 and Laravel Go v0.5.0. List the package in `bootstrap/app.go`:
 
 ```go
 import (
@@ -62,7 +62,7 @@ The notifiable implements `mutlucell.Notifiable`, and a notification adds a `mut
 func (u User) MutlucellNumber() string { return u.Phone } // 0532 123 45 67, +90 532..., 532... all work
 
 // notifications/order_shipped.go
-func (n OrderShipped) Messages(user *models.User) (notification.Messages, error) {
+func (n OrderShipped) Messages(ctx context.Context, user *models.User) (notification.Messages, error) {
 	return notification.Messages{
 		Channels: []any{
 			mutlucell.Message{Text: n.Number + " numaralı siparişiniz yola çıktı."},

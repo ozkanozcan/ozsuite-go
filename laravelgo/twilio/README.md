@@ -15,7 +15,7 @@ framework code lives in this module, the core does not depend on it.
 go get github.com/ozkanozcan/ozsuite-go/laravelgo/twilio
 ```
 
-Requires Go 1.27 and Laravel Go v0.4.0. List the package in `bootstrap/app.go`:
+Requires Go 1.27 and Laravel Go v0.5.0. List the package in `bootstrap/app.go`:
 
 ```go
 import (
@@ -71,7 +71,7 @@ The notifiable implements `twilio.Notifiable`, and a notification adds a `twilio
 func (u User) TwilioNumber() string { return u.Phone } // E.164, for example +15558675309
 
 // notifications/account_approved.go
-func (n AccountApproved) Messages(user *models.User) (notification.Messages, error) {
+func (n AccountApproved) Messages(ctx context.Context, user *models.User) (notification.Messages, error) {
 	return notification.Messages{
 		Channels: []any{
 			twilio.Message{Body: "Your " + n.Service + " account was approved!"},

@@ -1,6 +1,7 @@
 package twilio_test
 
 import (
+	"context"
 	"encoding/json"
 	"errors"
 	"io"
@@ -103,7 +104,7 @@ type accountApproved struct {
 	To      string
 }
 
-func (n accountApproved) Messages(*user) (notification.Messages, error) {
+func (n accountApproved) Messages(context.Context, *user) (notification.Messages, error) {
 	return notification.Messages{Channels: []any{twilio.Message{
 		Body: "Your " + n.Service + " account was approved!", To: n.To,
 	}}}, nil
@@ -112,14 +113,14 @@ func (n accountApproved) Messages(*user) (notification.Messages, error) {
 // pickup places a call.
 type pickup struct{}
 
-func (pickup) Messages(*user) (notification.Messages, error) {
+func (pickup) Messages(context.Context, *user) (notification.Messages, error) {
 	return notification.Messages{Channels: []any{twilio.Say("Your order is ready")}}, nil
 }
 
 // both sends a text and places a call.
 type both struct{}
 
-func (both) Messages(*user) (notification.Messages, error) {
+func (both) Messages(context.Context, *user) (notification.Messages, error) {
 	return notification.Messages{Channels: []any{
 		twilio.Message{Body: "text"}, twilio.CallMessage{URL: "https://example.com/twiml"},
 	}}, nil
@@ -127,7 +128,7 @@ func (both) Messages(*user) (notification.Messages, error) {
 
 type emptyText struct{}
 
-func (emptyText) Messages(*user) (notification.Messages, error) {
+func (emptyText) Messages(context.Context, *user) (notification.Messages, error) {
 	return notification.Messages{Channels: []any{twilio.Message{}}}, nil
 }
 

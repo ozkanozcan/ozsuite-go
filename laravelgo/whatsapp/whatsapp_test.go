@@ -1,6 +1,7 @@
 package whatsapp_test
 
 import (
+	"context"
 	"encoding/json"
 	"errors"
 	"io"
@@ -100,7 +101,7 @@ type orderShipped struct {
 	To     string
 }
 
-func (n orderShipped) Messages(*user) (notification.Messages, error) {
+func (n orderShipped) Messages(context.Context, *user) (notification.Messages, error) {
 	return notification.Messages{Channels: []any{whatsapp.Message{
 		Text: "*Order shipped!* #" + n.Number, To: n.To,
 	}}}, nil
@@ -108,7 +109,7 @@ func (n orderShipped) Messages(*user) (notification.Messages, error) {
 
 type templated struct{}
 
-func (templated) Messages(*user) (notification.Messages, error) {
+func (templated) Messages(context.Context, *user) (notification.Messages, error) {
 	return notification.Messages{Channels: []any{
 		whatsapp.NewTemplateMessage("order_shipped", "tr", whatsapp.BodyComponent("#1234")),
 	}}, nil
@@ -116,7 +117,7 @@ func (templated) Messages(*user) (notification.Messages, error) {
 
 type emptyMessage struct{}
 
-func (emptyMessage) Messages(*user) (notification.Messages, error) {
+func (emptyMessage) Messages(context.Context, *user) (notification.Messages, error) {
 	return notification.Messages{Channels: []any{whatsapp.Message{}}}, nil
 }
 

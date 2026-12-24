@@ -10,7 +10,7 @@ Laravel Go counterpart of [jenssegers/agent](https://github.com/jenssegers/agent
 A community package, not an official Laravel package. For Laravel Go (middleware, request helper, template functions)
 use the adapter module, see [laravelgo/agent](../laravelgo/agent).
 
-**Laravel Go compatibility:** the adapter module [laravelgo/agent](../laravelgo/agent) requires Laravel Go v0.4.0
+**Laravel Go compatibility:** the adapter module [laravelgo/agent](../laravelgo/agent) requires Laravel Go v0.5.0
 since v0.1.1.
 
 ## Install

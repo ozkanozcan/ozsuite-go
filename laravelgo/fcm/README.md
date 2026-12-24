@@ -14,7 +14,7 @@ framework code lives in this module, the core does not depend on it.
 go get github.com/ozkanozcan/ozsuite-go/laravelgo/fcm
 ```
 
-Requires Go 1.27 and Laravel Go v0.4.0. List the package in `bootstrap/app.go`:
+Requires Go 1.27 and Laravel Go v0.5.0. List the package in `bootstrap/app.go`:
 
 ```go
 import (
@@ -66,7 +66,7 @@ A notification adds an `fcm.Message` to its `Channels`:
 func (u User) FCMTokens() []string { return u.DeviceTokens }
 
 // notifications/account_activated.go
-func (n AccountActivated) Messages(user *models.User) (notification.Messages, error) {
+func (n AccountActivated) Messages(ctx context.Context, user *models.User) (notification.Messages, error) {
 	message := fcm.NewMessage().
 		WithNotification("Account Activated", "Your account has been activated.").
 		WithImage("https://example.com/url-to-image-here.png").
@@ -95,7 +95,7 @@ Topics use a channel of their own, `fcm_topic` (`FcmTopicChannel` in PHP). Larav
 type, so wrap the message with `fcm.ForTopic`, which gives an `fcm.TopicMessage`:
 
 ```go
-func (blogCreated) Messages(*models.User) (notification.Messages, error) {
+func (blogCreated) Messages(context.Context, *models.User) (notification.Messages, error) {
 	message := fcm.NewMessage().WithNotification("New post", "Read it now").WithTopic("news")
 
 	return notification.Messages{Channels: []any{fcm.ForTopic(message)}}, nil

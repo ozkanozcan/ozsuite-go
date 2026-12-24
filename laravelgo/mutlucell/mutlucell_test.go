@@ -1,6 +1,7 @@
 package mutlucell_test
 
 import (
+	"context"
 	"encoding/json"
 	"errors"
 	"io"
@@ -94,7 +95,7 @@ type orderShipped struct {
 	To     string
 }
 
-func (n orderShipped) Messages(*user) (notification.Messages, error) {
+func (n orderShipped) Messages(context.Context, *user) (notification.Messages, error) {
 	return notification.Messages{Channels: []any{mutlucell.Message{
 		Text: n.Number + " numaralı siparişiniz yola çıktı.", To: n.To,
 	}}}, nil
@@ -102,7 +103,7 @@ func (n orderShipped) Messages(*user) (notification.Messages, error) {
 
 type emptySMS struct{}
 
-func (emptySMS) Messages(*user) (notification.Messages, error) {
+func (emptySMS) Messages(context.Context, *user) (notification.Messages, error) {
 	return notification.Messages{Channels: []any{mutlucell.Message{}}}, nil
 }
 

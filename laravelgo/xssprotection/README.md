@@ -18,7 +18,7 @@ value becomes `nil`, or the request is terminated with 403, or an event is dispa
 go get github.com/ozkanozcan/ozsuite-go/laravelgo/xssprotection
 ```
 
-Requires Go 1.27 and Laravel Go v0.4.0. List the package in `bootstrap/app.go`:
+Requires Go 1.27 and Laravel Go v0.5.0. List the package in `bootstrap/app.go`:
 
 ```go
 import (

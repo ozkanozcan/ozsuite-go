@@ -11,7 +11,7 @@ A community package, not an official Laravel package.
 For Laravel Go (config from `.env`, service, template functions, response helpers, validation rule) use the adapter
 module, see [laravelgo/barcode](../laravelgo/barcode).
 
-**Laravel Go compatibility:** the adapter module [laravelgo/barcode](../laravelgo/barcode) requires Laravel Go v0.4.0
+**Laravel Go compatibility:** the adapter module [laravelgo/barcode](../laravelgo/barcode) requires Laravel Go v0.5.0
 since v0.2.1.
 
 ## What does the work

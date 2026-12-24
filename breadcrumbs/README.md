@@ -7,7 +7,7 @@ It corresponds to the PHP package [`diglactic/laravel-breadcrumbs`](https://gith
 (and to the Rust crate `laravel-breadcrumbs`). This is a community package, not an official Laravel package. The core
 needs only the standard library; for Laravel Go use [laravelgo/breadcrumbs](../laravelgo/breadcrumbs).
 
-**Laravel Go compatibility:** the adapter module [laravelgo/breadcrumbs](../laravelgo/breadcrumbs) requires Laravel Go v0.4.0
+**Laravel Go compatibility:** the adapter module [laravelgo/breadcrumbs](../laravelgo/breadcrumbs) requires Laravel Go v0.5.0
 since v0.1.1.
 
 ## Install
